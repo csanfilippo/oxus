@@ -10,9 +10,9 @@ Move the path arithmetic that callers do on `Folder.path` onto `Folder`. This is
 
 - `search` and `spotlight_query` return the same results, errors and `unreadableFolders` as before, and probe the same folders in the same order.
 - `Folder` answers three questions it leaves to its callers today:
-  - whether a folder is inside another;
-  - which folder lies below it under a given name;
-  - where a path relative to home lies.
+  - whether two folders are the same folder;
+  - whether a folder is strictly inside another;
+  - which folder lies below it at a relative path.
 
 ## Out of scope
 
@@ -37,8 +37,12 @@ These two containment checks are different on purpose:
 
 ## Open decisions
 
-- Whether `Folder` offers one containment question or two, strict and inclusive.
-- Whether appending a name and joining a path to home are one operation. After `dropFirst()`, the remainder of a `~` path is either empty or starts with `/`. Appending a name adds the separator itself.
+None.
+
+## Decisions
+
+- **One containment question, strict** (2026-12-03): `Folder` answers whether two folders are the same and whether one is strictly inside the other. Increment 7's inclusive check is composed from the two at its only call site, in `ProtectedFolder`. Once `Folder` knows sameness, an inclusive question adds no knowledge, and composing it at the call site keeps visible the one case, equality, where increments 7 and 8 deliberately differ. Two methods on `Folder` would put that difference only in their names. Sameness ignores a trailing slash: today's prefix check gives a scope of `~/Downloads/` the Downloads denial, and a raw string comparison would drop it. Revisit if a second caller needs the inclusive check.
+- **One operation, appending a relative path** (2026-12-03): appending `Downloads` to home and resolving `~/<rest>` are the same question: the folder at a relative path below another. The two call sites differ only in who supplies the separator, an artefact of `~` syntax, and in whether the path has one component, which no caller needs enforced. A separate join would take the remainder after dropping `~`, a string defined by `FolderArgument`'s syntax, and so carry that syntax into `Folder`. `FolderArgument` resolves `~` to home itself and `~/<rest>` to `<rest>` appended to home. The cost is `~/`: appending an empty path must give the home path with a trailing slash, to keep today's scope `/Users/test/`. Joining the remainder `/` would have given it with no special case.
 
 ## Risks
 
