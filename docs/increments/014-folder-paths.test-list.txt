@@ -14,29 +14,29 @@ Characterisation (green on arrival, written before the refactoring):
 - [x] A search scoped to a readable ~/Downloads checks only /Users/test/Downloads, once
 - [x] A search scoped to / with ~/Downloads denied by privacy protection reports it in unreadableFolders
 - [x] A search scoped to ~/ is searched in /Users/test/ and probes Downloads, Documents and Desktop
-- [ ] A search scoped to ~/Downloads/ with Downloads denied by privacy protection fails with the Downloads fix
+- [x] A search scoped to ~/Downloads/ with Downloads denied by privacy protection fails with the Downloads fix
 
 Same folder:
-- [ ] A folder is the same folder as itself
-- [ ] A folder is the same folder as its path written with a trailing slash
-- [ ] A folder is not the same folder as one below it
+- [x] A folder is the same folder as itself
+- [x] A folder is the same folder as its path written with a trailing slash
+- [x] A folder is not the same folder as one below it
 
 Inside:
-- [ ] A folder below another folder is inside it
-- [ ] A folder several levels below another folder is inside it
-- [ ] A folder is not inside itself
-- [ ] A folder written with a trailing slash is not inside the same folder written without one
-- [ ] A folder whose path only starts with another folder's path is not inside it
-- [ ] A folder is not inside a folder below it
-- [ ] A folder is inside a containing folder written with a trailing slash
-- [ ] Every folder other than / is inside /
+- [x] A folder below another folder is inside it
+- [x] A folder several levels below another folder is inside it
+- [x] A folder is not inside itself
+- [x] A folder written with a trailing slash is not inside the same folder written without one
+- [x] A folder whose path only starts with another folder's path is not inside it
+- [x] A folder is not inside a folder below it
+- [x] A folder is inside a containing folder written with a trailing slash
+- [x] Every folder other than / is inside /
 
 Appending a relative path:
-- [ ] Appending a name to a folder gives the folder below it with that name
-- [ ] Appending a path of several components gives the folder several levels below
-- [ ] Appending an empty path gives the folder's path with a trailing slash
-- [ ] The folder below a folder is inside it
+- [x] Appending a name to a folder gives the folder below it with that name
+- [x] Appending a path of several components gives the folder several levels below
+- [x] Appending an empty path gives the folder's path with a trailing slash
+- [x] The folder below a folder is inside it
 
 Cleanup:
-- [ ] ProtectedFolder and FolderArgument no longer read or build paths themselves, and the try! is gone
-- [ ] Every test from the 128-test baseline still passes
+- [x] ProtectedFolder and FolderArgument no longer read or build paths themselves, and the try! is gone
+- [x] Every test from the 128-test baseline still passes

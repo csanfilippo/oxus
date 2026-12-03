@@ -426,6 +426,19 @@ import Testing
         #expect(text.contains("System Settings › Privacy & Security › Files and Folders › Downloads"))
     }
 
+    @Test
+    func `A search scoped to ~/Downloads/ with Downloads denied by privacy protection fails with the Downloads fix`()
+        async throws
+    {
+        let client = try await connectedClient(fileSystem: PrivacyProtectionDeniedFileSystem(), home: "/Users/test")
+
+        let (content, isError) = try await client.callTool(name: "search", arguments: ["folder": "~/Downloads/"])
+        let text = try #require(texts(in: content).first)
+
+        #expect(isError == true)
+        #expect(text.contains("System Settings › Privacy & Security › Files and Folders › Downloads"))
+    }
+
     @Test(arguments: [
         ("/Volumes/Share", "/Volumes/Share"),
         ("~/Downloads Archive", "/Users/test/Downloads Archive"),

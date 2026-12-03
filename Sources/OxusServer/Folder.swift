@@ -38,6 +38,28 @@ public struct Folder: Sendable {
 
         self.path = path
     }
+
+    // A path appended to an absolute folder is absolute.
+    private init(appendedPath path: String) {
+        self.path = path
+    }
+
+    private var pathWithoutTrailingSlash: Substring {
+        path != "/" && path.hasSuffix("/") ? path.dropLast() : Substring(path)
+    }
+
+    func isSame(as other: Folder) -> Bool {
+        pathWithoutTrailingSlash == other.pathWithoutTrailingSlash
+    }
+
+    func isInside(_ other: Folder) -> Bool {
+        let otherPrefix = other.path.hasSuffix("/") ? other.path : other.path + "/"
+        return !isSame(as: other) && path.hasPrefix(otherPrefix)
+    }
+
+    func appending(relativePath: String) -> Folder {
+        Folder(appendedPath: path + "/" + relativePath)
+    }
 }
 
 struct FolderArgument: NonEmptyStringArgument {
@@ -58,17 +80,21 @@ struct FolderArgument: NonEmptyStringArgument {
 
     private let path: String
 
-    private var isInHome: Bool {
-        path == "~" || path.hasPrefix("~/")
-    }
-
     init(_ argument: Value) throws(NonEmptyStringError) {
         path = try Self.nonEmptyValue(of: argument)
     }
 
     func folder(home: Folder) throws(Error) -> Folder {
+        if path == "~" {
+            return home
+        }
+
+        if path.hasPrefix("~/") {
+            return home.appending(relativePath: String(path.dropFirst(2)))
+        }
+
         do {
-            return try Folder(absolutePath: isInHome ? home.path + path.dropFirst() : path)
+            return try Folder(absolutePath: path)
         } catch {
             throw .unacceptedForm
         }

@@ -1,6 +1,6 @@
 # Increment 14 — Folder paths
 
-**Status:** Planned
+**Status:** Done (2026-12-03), not yet released
 
 ## Goal
 

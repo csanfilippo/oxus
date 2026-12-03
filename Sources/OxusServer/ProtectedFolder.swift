@@ -36,8 +36,7 @@ enum ProtectedFolder: String, CaseIterable {
     }
 
     static func inside(_ scope: Folder, home: Folder) -> [ProtectedFolder] {
-        let scopePrefix = scope.path.hasSuffix("/") ? scope.path : scope.path + "/"
-        return allCases.filter { $0.path(home: home).hasPrefix(scopePrefix) }
+        allCases.filter { $0.folder(home: home).isInside(scope) }
     }
 
     var fix: String {
@@ -45,17 +44,13 @@ enum ProtectedFolder: String, CaseIterable {
     }
 
     func folder(home: Folder) -> Folder {
-        // A path appended to an absolute home folder is absolute.
-        try! Folder(absolutePath: path(home: home))
+        home.appending(relativePath: rawValue)
     }
 
-    private func path(home: Folder) -> String {
-        home.path + "/" + rawValue
-    }
-
+    // A scope that is a protected folder is as denied as one inside it.
     private func contains(_ folder: Folder, home: Folder) -> Bool {
-        let path = path(home: home)
-        return folder.path == path || folder.path.hasPrefix(path + "/")
+        let protectedFolder = self.folder(home: home)
+        return folder.isSame(as: protectedFolder) || folder.isInside(protectedFolder)
     }
 }
 
