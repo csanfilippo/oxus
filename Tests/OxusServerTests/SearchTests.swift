@@ -612,6 +612,17 @@ import Testing
         #expect(fileSystem.checkedPaths == ["/System/Applications"])
     }
 
+    @Test func `A search scoped to a readable ~/Downloads checks only /Users/test/Downloads, once`()
+        async throws
+    {
+        let fileSystem = ScriptedFileSystem()
+        let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
+
+        _ = try await client.send(CallTool.request(.init(name: "search", arguments: ["folder": "~/Downloads"]))).value
+
+        #expect(fileSystem.checkedPaths == ["/Users/test/Downloads"])
+    }
+
     @Test func `The protected folders are probed before Spotlight runs the query`() async throws {
         let fileSystem = ScriptedFileSystem()
         let spotlight = CheckedPathsRecordingSpotlight(fileSystem: fileSystem)
