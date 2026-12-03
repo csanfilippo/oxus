@@ -13,7 +13,7 @@
 Characterisation (green on arrival, written before the refactoring):
 - [x] A search scoped to a readable ~/Downloads checks only /Users/test/Downloads, once
 - [x] A search scoped to / with ~/Downloads denied by privacy protection reports it in unreadableFolders
-- [ ] A search scoped to ~/ is searched in /Users/test/ and probes Downloads, Documents and Desktop
+- [x] A search scoped to ~/ is searched in /Users/test/ and probes Downloads, Documents and Desktop
 - [ ] A search scoped to ~/Downloads/ with Downloads denied by privacy protection fails with the Downloads fix
 
 Same folder:

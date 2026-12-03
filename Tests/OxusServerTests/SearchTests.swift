@@ -648,6 +648,22 @@ import Testing
             ])
     }
 
+    @Test func `A search scoped to ~/ is searched in /Users/test/ and probes Downloads, Documents and Desktop`()
+        async throws
+    {
+        let fileSystem = ScriptedFileSystem()
+        let spotlight = SpySpotlight()
+        let client = try await connectedClient(spotlight: spotlight, fileSystem: fileSystem, home: "/Users/test")
+
+        _ = try await client.send(CallTool.request(.init(name: "search", arguments: ["folder": "~/"]))).value
+
+        #expect(spotlight.receivedFolder?.path == "/Users/test/")
+        #expect(
+            fileSystem.checkedPaths == [
+                "/Users/test/", "/Users/test/Downloads", "/Users/test/Documents", "/Users/test/Desktop",
+            ])
+    }
+
     @Test func `A scope that fails its own check returns its error and probes no protected folder`() async throws {
         let fileSystem = ScriptedFileSystem(failures: ["/Users/test": .deniedByFilePermissions(path: "/Users/test")])
         let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
