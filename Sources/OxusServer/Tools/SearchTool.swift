@@ -64,7 +64,7 @@ struct SearchTool: OxusTool {
                 folder: folder
             )
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
-            let unreadableFolders = try folderAccess.unreadableFolders(searching: criteria.folder)
+            let unreadableFolders = try folderAccess.unreadableFolders(afterChecking: criteria.folder)
             let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: criteria.folder)
             return try OxusResponse(
                 paths: matches.paths,
