@@ -255,13 +255,10 @@ conforms(.init(x: 667, y: toolsBusY), to: .init(x: 667, y: bottom(oxusTool)))
 
 uses([.init(x: right(spotlightQueryTool), y: 420), .init(x: left(spotlightPort), y: 420)])
 
-// SearchTool needs both ports, so one trunk forks to each.
-let fork = CGPoint(x: 900, y: 478)
-polyline([.init(x: searchTool.center.x, y: bottom(searchTool)), .init(x: searchTool.center.x, y: fork.y), fork])
-uses([fork, .init(x: fork.x, y: bottom(spotlightPort))])
-uses([fork, .init(x: 925, y: fork.y), .init(x: 925, y: top(fileSystemPort))])
-ink.setFill()
-NSBezierPath(ovalIn: CGRect(x: fork.x - 3.5, y: fork.y - 3.5, width: 7, height: 7)).fill()
+uses([
+    .init(x: searchTool.center.x, y: bottom(searchTool)), .init(x: searchTool.center.x, y: 478), .init(x: 900, y: 478),
+    .init(x: 900, y: bottom(spotlightPort)),
+])
 
 uses([.init(x: right(folderAccess), y: 655), .init(x: left(fileSystemPort), y: 655)])
 
