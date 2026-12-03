@@ -569,6 +569,18 @@ import Testing
         #expect(entries.map { $0.objectValue?["path"] } == ["/Users/test/Documents"])
     }
 
+    @Test func `A search scoped to / with ~/Downloads denied by privacy protection reports it in unreadableFolders`() async throws {
+        let fileSystem = ScriptedFileSystem(failures: [
+            "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads")
+        ])
+        let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search", arguments: ["folder": "/"]))).value
+        let entries = try #require(result.structuredContent?.objectValue?["unreadableFolders"]?.arrayValue)
+
+        #expect(entries.map { $0.objectValue?["path"] } == ["/Users/test/Downloads"])
+    }
+
     @Test func `A search scoped to ~ with all three protected folders readable returns no unreadableFolders key`() async throws {
         let client = try await connectedClient(
             spotlight: SpySpotlight(result: ["/Users/test/a"]), fileSystem: ScriptedFileSystem(), home: "/Users/test")
