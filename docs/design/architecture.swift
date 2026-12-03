@@ -74,7 +74,7 @@ let toolArguments = Node(
 let searchCriteria = Node(
     name: "SearchCriteria", stereotype: "struct", subtitle: "SearchCriteria.swift", center: .init(x: 565, y: 655), width: 160)
 let folderAccess = Node(
-    name: "FolderAccess", stereotype: "struct", subtitle: "ProtectedFolder.swift", center: .init(x: 745, y: 655), width: 190)
+    name: "FolderAccess", stereotype: "struct", subtitle: "FolderAccess.swift", center: .init(x: 745, y: 655), width: 190)
 let spotlightPort = Node(
     name: "Spotlight", stereotype: "protocol", subtitle: "Spotlight.swift", center: .init(x: 945, y: 420), width: 150, style: .protocol)
 let fileSystemPort = Node(
