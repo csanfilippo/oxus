@@ -40,7 +40,7 @@ enum ProtectedFolder: String, CaseIterable {
     }
 
     var fix: String {
-        "Allow access in System Settings › Privacy & Security › Files and Folders › \(rawValue), for \(privacyProtectionGrantee)"
+        PrivacyProtection.fix(inSettings: "Privacy & Security › Files and Folders › \(rawValue)")
     }
 
     func folder(home: Folder) -> Folder {
@@ -54,15 +54,12 @@ enum ProtectedFolder: String, CaseIterable {
     }
 }
 
-// TCC judges either oxus or the app that launched it, depending on the host, and oxus cannot tell which.
-let privacyProtectionGrantee = "oxus if it is listed there, otherwise the app that launched oxus"
-
 struct ProtectedFolderDenial: ToolFailure {
     let path: String
     let protectedFolder: ProtectedFolder
 
     var message: String {
-        "'\(path)' is denied by macOS privacy protection. \(protectedFolder.fix)"
+        PrivacyProtection.denial(of: path, fix: protectedFolder.fix)
     }
 }
 

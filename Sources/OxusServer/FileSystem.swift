@@ -39,7 +39,7 @@ public enum FolderError: Error, ToolFailure {
         case .package(let path):
             "'\(path)' is a package. Search elsewhere"
         case .deniedByPrivacyProtection(let path):
-            "'\(path)' is denied by macOS privacy protection. Allow access in System Settings › Privacy & Security, for \(privacyProtectionGrantee)"
+            PrivacyProtection.denial(of: path, fix: PrivacyProtection.fix(inSettings: "Privacy & Security"))
         case .deniedByFilePermissions(let path):
             "'\(path)' lacks read permission. Grant your user read permission on it"
         case .unreadable(let path, let reason):
