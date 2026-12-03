@@ -26,7 +26,7 @@ import MCP
 
 struct SpotlightQueryTool: OxusTool {
     let spotlight: any Spotlight
-    let privacyProtectionProbe: PrivacyProtectionProbe
+    let folderAccess: FolderAccess
 
     let definition: Tool = Tool(
         name: "spotlight_query",
@@ -48,7 +48,7 @@ struct SpotlightQueryTool: OxusTool {
         do {
             let query = try arguments.required(QueryArgument.self).query
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
-            let unreadableFolders = privacyProtectionProbe.unreadableFolders(in: nil)
+            let unreadableFolders = folderAccess.unreadableFolders(in: nil)
             let matches = try await spotlight.search(query: query, limit: limit, folder: nil)
             return try OxusResponse(
                 paths: matches.paths,

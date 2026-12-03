@@ -31,10 +31,10 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
         capabilities: .init(tools: .init())
     )
 
-    let privacyProtectionProbe = PrivacyProtectionProbe(fileSystem: fileSystem, home: home)
+    let folderAccess = FolderAccess(fileSystem: fileSystem, home: home)
     let tools: [any OxusTool] = [
-        SpotlightQueryTool(spotlight: spotlight, privacyProtectionProbe: privacyProtectionProbe),
-        SearchTool(spotlight: spotlight, home: home, privacyProtectionProbe: privacyProtectionProbe),
+        SpotlightQueryTool(spotlight: spotlight, folderAccess: folderAccess),
+        SearchTool(spotlight: spotlight, home: home, folderAccess: folderAccess),
     ]
 
     await server.withMethodHandler(ListTools.self) { _ in

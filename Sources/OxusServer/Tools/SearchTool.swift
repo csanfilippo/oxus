@@ -53,7 +53,7 @@ struct SearchTool: OxusTool {
 
     let spotlight: any Spotlight
     let home: Folder
-    let privacyProtectionProbe: PrivacyProtectionProbe
+    let folderAccess: FolderAccess
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         do {
@@ -65,9 +65,9 @@ struct SearchTool: OxusTool {
             )
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
             if let folder = criteria.folder {
-                try privacyProtectionProbe.checkSearchable(folder)
+                try folderAccess.checkSearchable(folder)
             }
-            let unreadableFolders = privacyProtectionProbe.unreadableFolders(in: criteria.folder)
+            let unreadableFolders = folderAccess.unreadableFolders(in: criteria.folder)
             let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: criteria.folder)
             return try OxusResponse(
                 paths: matches.paths,

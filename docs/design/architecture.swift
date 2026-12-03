@@ -73,8 +73,8 @@ let toolArguments = Node(
     width: 340)
 let searchCriteria = Node(
     name: "SearchCriteria", stereotype: "struct", subtitle: "SearchCriteria.swift", center: .init(x: 565, y: 655), width: 160)
-let privacyProbe = Node(
-    name: "PrivacyProtectionProbe", stereotype: "struct", subtitle: "ProtectedFolder.swift", center: .init(x: 745, y: 655), width: 190)
+let folderAccess = Node(
+    name: "FolderAccess", stereotype: "struct", subtitle: "ProtectedFolder.swift", center: .init(x: 745, y: 655), width: 190)
 let spotlightPort = Node(
     name: "Spotlight", stereotype: "protocol", subtitle: "Spotlight.swift", center: .init(x: 945, y: 420), width: 150, style: .protocol)
 let fileSystemPort = Node(
@@ -92,7 +92,7 @@ let fileSystem = Node(
     name: "File system", stereotype: "macOS", subtitle: "FileManager, TCC", center: .init(x: 1390, y: 655), width: 150, style: .external)
 
 let nodes = [
-    client, oxusMain, stdio, makeServer, oxusTool, searchTool, spotlightQueryTool, toolArguments, searchCriteria, privacyProbe,
+    client, oxusMain, stdio, makeServer, oxusTool, searchTool, spotlightQueryTool, toolArguments, searchCriteria, folderAccess,
     spotlightPort, fileSystemPort, coreServicesSpotlight, localFileSystem, spotlightIndex, fileSystem,
 ]
 
@@ -263,7 +263,7 @@ uses([fork, .init(x: 925, y: fork.y), .init(x: 925, y: top(fileSystemPort))])
 ink.setFill()
 NSBezierPath(ovalIn: CGRect(x: fork.x - 3.5, y: fork.y - 3.5, width: 7, height: 7)).fill()
 
-uses([.init(x: right(privacyProbe), y: 655), .init(x: left(fileSystemPort), y: 655)])
+uses([.init(x: right(folderAccess), y: 655), .init(x: left(fileSystemPort), y: 655)])
 
 conforms(.init(x: left(coreServicesSpotlight), y: 420), to: .init(x: right(spotlightPort), y: 420))
 conforms(.init(x: left(localFileSystem), y: 655), to: .init(x: right(fileSystemPort), y: 655))

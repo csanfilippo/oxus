@@ -66,7 +66,7 @@ struct ProtectedFolderDenial: ToolFailure {
     }
 }
 
-struct PrivacyProtectionProbe {
+struct FolderAccess {
     let fileSystem: any FileSystem
     let home: Folder
 
