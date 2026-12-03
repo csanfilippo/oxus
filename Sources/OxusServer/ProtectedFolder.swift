@@ -80,6 +80,20 @@ struct PrivacyProtectionProbe {
         }
     }
 
+    func checkSearchable(_ scope: Folder) throws {
+        do {
+            try fileSystem.checkSearchable(scope)
+        } catch {
+            guard case .deniedByPrivacyProtection(let path) = error,
+                let protectedFolder = ProtectedFolder(containing: scope, home: home)
+            else {
+                throw error
+            }
+
+            throw ProtectedFolderDenial(path: path, protectedFolder: protectedFolder)
+        }
+    }
+
     private func isDeniedByPrivacyProtection(_ folder: Folder) -> Bool {
         do {
             try fileSystem.checkSearchable(folder)

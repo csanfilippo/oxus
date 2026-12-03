@@ -44,7 +44,6 @@ struct SearchTool: OxusTool {
     )
 
     let spotlight: any Spotlight
-    let fileSystem: any FileSystem
     let home: Folder
     let privacyProtectionProbe: PrivacyProtectionProbe
 
@@ -58,7 +57,7 @@ struct SearchTool: OxusTool {
             )
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
             if let folder = criteria.folder {
-                try checkSearchable(folder)
+                try privacyProtectionProbe.checkSearchable(folder)
             }
             let unreadableFolders = privacyProtectionProbe.unreadableFolders(in: criteria.folder)
             let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: criteria.folder)
@@ -69,20 +68,6 @@ struct SearchTool: OxusTool {
             ).asResult
         } catch let failure as any ToolFailure {
             return failure.asResult
-        }
-    }
-
-    private func checkSearchable(_ folder: Folder) throws {
-        do {
-            try fileSystem.checkSearchable(folder)
-        } catch {
-            guard case .deniedByPrivacyProtection(let path) = error,
-                let protectedFolder = ProtectedFolder(containing: folder, home: home)
-            else {
-                throw error
-            }
-
-            throw ProtectedFolderDenial(path: path, protectedFolder: protectedFolder)
         }
     }
 }

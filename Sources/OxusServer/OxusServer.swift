@@ -34,7 +34,7 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
     let privacyProtectionProbe = PrivacyProtectionProbe(fileSystem: fileSystem, home: home)
     let tools: [any OxusTool] = [
         SpotlightQueryTool(spotlight: spotlight, privacyProtectionProbe: privacyProtectionProbe),
-        SearchTool(spotlight: spotlight, fileSystem: fileSystem, home: home, privacyProtectionProbe: privacyProtectionProbe),
+        SearchTool(spotlight: spotlight, home: home, privacyProtectionProbe: privacyProtectionProbe),
     ]
 
     await server.withMethodHandler(ListTools.self) { _ in
