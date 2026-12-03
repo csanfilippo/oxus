@@ -1,0 +1,65 @@
+# Increment 15 — Photo search by camera and lens
+
+**Status:** Planned. Interviewed on 2026-12-04.
+
+## Goal
+
+Find photos by the camera and the lens that took them, for any brand, so a request like "which shots did I take with the XF16-80?" works without Spotlight syntax. It is the first slice of a photography-oriented search; increments 16–19 add capture date, exposure settings, focal length and numeric ranges.
+
+## Contract
+
+- A new tool, `search_photos`, separate from `search`, with two optional string arguments: `camera` and `lens`, plus `limit`.
+- `camera` matches photos whose make, model, or make and model joined by a space contain it, ignoring case: `fujifilm`, `x-t4` and `fujifilm x-t4` all match a photo with make `FUJIFILM` and model `X-T4`.
+- `lens` matches photos whose lens model contains it, ignoring case: `xf16-80` matches `XF16-80mmF4 R OIS WR`.
+- `camera` and `lens` are combined with AND.
+- A photo is an image with camera data. In this slice the criteria imply it: only an image with a camera or lens indexed can match one.
+- A successful result is `{"photos": [...], "truncated": ...}` in structured content and in one JSON text block. Each photo is `{"path", "camera": {"make", "model"}, "lens"}`; a value Spotlight does not have is left out (e.g. `lens` on an iPhone shot).
+- Each matching file is its own photo: a RAW+JPEG pair returns two photos.
+- Same conventions as `search`: `limit` (default 25, maximum 100, same errors), `truncated`, at least one criterion required, and a blank or non-string criterion is an error result.
+- The tool description warns that photos whose metadata Spotlight has not indexed, such as cloud placeholders that were never downloaded, cannot be found.
+- `search` and `spotlight_query` are unchanged.
+
+## Out of scope
+
+Capture date (increment 16), exposure settings (increment 17), focal length (increment 18), numeric ranges (increment 19). `folder` and `name_contains`, and with them `unreadableFolders` for unreadable protected folders: a later increment. Location (GPS), star ratings, merging RAW+JPEG pairs, counting photos without indexed metadata.
+
+## Design
+
+Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and `mdls`:
+
+- **Photo metadata is standard EXIF, the same for every brand:** `kMDItemAcquisitionMake`, `kMDItemAcquisitionModel`, `kMDItemLensModel`, `kMDItemFNumber`, `kMDItemExposureTimeSeconds`, `kMDItemISOSpeed`, `kMDItemFocalLength`, `kMDItemFocalLength35mm`, `kMDItemExposureProgram`, `kMDItemMeteringMode`, `kMDItemWhiteBalance`, `kMDItemFlashOnOff`, `kMDItemPixelWidth`, `kMDItemPixelHeight`, `kMDItemOrientation`. 1,904 indexed images carry exposure data, from 8 camera models (Fujifilm X-T4, Canon EOS 1100D, several iPhones, a Samsung SM-G998B).
+- **Photo formats form a hierarchy:** RAW files of any brand descend from `public.camera-raw-image`, and every image from `public.image`, on `kMDItemContentTypeTree`; an X-T4 RAF is `com.fuji.raw-image` under both.
+- **Brand-specific settings are not indexed:** Fujifilm's film simulation, dynamic range and grain live in the maker notes, which Spotlight does not expose.
+- **Lens implies camera:** no indexed image has a lens model without a camera model.
+- **Phones may have no lens model:** the iPhone 12 mini shots have make `Apple` and a model, but no `kMDItemLensModel`.
+
+## Decisions
+
+- **A separate tool, not new arguments on `search`** (2026-12-04): MCP fixes `outputSchema` per tool, and photo results carry metadata that `search` results do not; the tool's name and description tell the model when to use it, and the caveat about photos without indexed metadata belongs only there.
+- **Results carry metadata, not paths only** (2026-12-04), so the model can describe and compare the shots.
+- **Five slices** (2026-12-04): camera and lens (15), capture date (16), exposure settings (17), focal length (18), numeric ranges (19). Each slice adds its criteria and the matching metadata to the results. The MCP bundle moved from 15 to 20.
+- **Name `search_photos`** (2026-12-04): verb first, like `search`.
+- **Contains, ignoring case** (2026-12-04), as `name_contains`: models cannot know the stored strings verbatim.
+- **One `camera` argument over make and model, joined form included** (2026-12-04): users say "Fujifilm X-T4", which neither attribute holds alone.
+- **Photo means image with camera data, not RAW only** (2026-12-04): RAW only would add a clause and drop 1,102 of the 1,360 X-T4 shots, which are JPEGs, and every phone shot. The definition becomes explicit in increment 16, where a date alone would also match screenshots.
+- **No shared filters in this slice** (2026-12-04): `folder` and `name_contains` would widen the scope; they are another increment, and `unreadableFolders` comes with `folder`.
+- **Nested `camera` object** (2026-12-04), grouping what the `camera` argument matches; absent values are left out, as `unreadableFolders` is.
+- **The description warns about missing metadata** (2026-12-04), as `search` does for unindexed folders, rather than counting what was missed.
+- **RAW+JPEG pairs stay two photos** (2026-12-04).
+
+## Open decisions
+
+None.
+
+## Test list
+
+[`015-photo-search-by-camera-and-lens.test-list.txt`](015-photo-search-by-camera-and-lens.test-list.txt)
+
+## Risks
+
+- **A photo without indexed metadata is indistinguishable from a non-match.** Of 4,576 indexed RAF files only 258 carry EXIF: about 4,000 are OneDrive placeholders (`compressed,dataless`), so the importer never read their content, and 281 local files on an external volume also lack it, for an unknown reason. 22,748 camera RAW files are indexed in all.
+- **No always-indexed system file carries camera data:** nothing under `/System`, `/Library` or `/Applications` has a make, model or lens indexed (checked on 2026-12-04), so adapter and acceptance tests cannot rely on a system photo as they rely on `Finder.app`. Folders such as `/private/tmp` are not indexed (increment 5), so a photo written there at test time is not found either.
+- **The joined form spans two attributes:** `fujifilm x-t4` is not contained in make or model alone, and whether a Spotlight query can match make and model joined has not been checked.
+- **Make and model text is not standardised:** each manufacturer writes its own strings (`FUJIFILM`/`X-T4`, `Canon EOS 1100D`, `SM-G998B`).
+- **Protected folders drop photos silently:** without access to `~/Downloads`, `~/Documents` or `~/Desktop`, their photos are missing with no `unreadableFolders` until a later increment adds it.
+- **`kMDItemAperture` is not the f-number:** it holds the APEX value (8.6 for f/20).

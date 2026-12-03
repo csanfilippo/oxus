@@ -1,6 +1,6 @@
-# Increment 15 — MCP bundle and registry listing
+# Increment 20 — MCP bundle and registry listing
 
-**Status:** Planned, optional
+**Status:** Planned, optional. Postponed on 2026-12-04 after the photo search increments 15–19 (was increment 15).
 
 ## Goal
 
