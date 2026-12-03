@@ -4,6 +4,7 @@
 - Tool: new `search_photos`, separate from `search`; `search` and `spotlight_query` unchanged
 - Arguments: `camera` (string, optional), `lens` (string, optional), `limit` (as `search`); at least one of `camera` and `lens` is required
 - `camera` matches make, model, or make and model joined by a space, containing it, ignoring case
+- Literal input: `"`, `\` and `*` in `camera` and `lens` are matched literally, as in `name_contains`
 - `lens` matches the lens model containing it, ignoring case
 - `camera` and `lens` are combined with AND
 - A photo is an image with camera data; the criteria imply it in this slice
@@ -17,9 +18,11 @@
 ## Test List (TDD)
 - [ ] Acceptance test: a client searches photos by camera over MCP and receives each matching photo with its path, camera and lens
 - [x] search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated
-- [ ] A camera matches photos whose make or model contains it, ignoring case
+- [x] A camera matches photos whose make or model contains it, ignoring case
+- [x] Quotes, backslashes and asterisks in the camera are matched literally
 - [ ] A camera matches photos whose make and model joined by a space contain it
 - [ ] A lens matches photos whose lens model contains it, ignoring case
+- [ ] Quotes, backslashes and asterisks in the lens are matched literally
 - [ ] A camera and a lens match only photos that satisfy both
 - [ ] A photo carries its path, its camera's make and model, and its lens
 - [ ] A value Spotlight does not have is left out of the photo

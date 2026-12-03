@@ -22,6 +22,7 @@
  SOFTWARE.
  */
 
+import Foundation
 import MCP
 
 struct SearchPhotosTool: OxusTool {
@@ -65,7 +66,15 @@ struct SearchPhotosTool: OxusTool {
         ])
     )
 
+    let spotlight: any Spotlight
+
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
-        CallTool.Result()
+        let camera = (arguments["camera"]?.stringValue ?? "")
+            .replacingOccurrences(of: #"\"#, with: #"\\"#)
+            .replacingOccurrences(of: #"""#, with: #"\""#)
+            .replacingOccurrences(of: "*", with: #"\*"#)
+        let query = try Query(#"(kMDItemAcquisitionMake == "*\#(camera)*"c || kMDItemAcquisitionModel == "*\#(camera)*"c)"#)
+        _ = try await spotlight.search(query: query, limit: .default, folder: nil)
+        return CallTool.Result()
     }
 }

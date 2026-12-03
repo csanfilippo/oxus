@@ -62,4 +62,35 @@ import Testing
         #expect(cameraProperties["make"]?.objectValue?["type"] == "string")
         #expect(cameraProperties["model"]?.objectValue?["type"] == "string")
     }
+
+    @Test func `A camera matches photos whose make or model contains it, ignoring case`() async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["camera": "x-t4"])
+
+        #expect(
+            spy.receivedQuery?.text == #"(kMDItemAcquisitionMake == "*x-t4*"c || kMDItemAcquisitionModel == "*x-t4*"c)"#
+        )
+    }
+
+    @Test(arguments: [
+        (#"say "hi""#, #"say \"hi\""#),
+        (#"C:\temp"#, #"C:\\temp"#),
+        ("*.txt", #"\*.txt"#),
+        (#"\""#, #"\\\""#),
+    ])
+    func `Quotes, backslashes and asterisks in the camera are matched literally`(camera: String, escapedCamera: String)
+        async throws
+    {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["camera": .string(camera)])
+
+        #expect(
+            spy.receivedQuery?.text
+                == #"(kMDItemAcquisitionMake == "*\#(escapedCamera)*"c || kMDItemAcquisitionModel == "*\#(escapedCamera)*"c)"#
+        )
+    }
 }
