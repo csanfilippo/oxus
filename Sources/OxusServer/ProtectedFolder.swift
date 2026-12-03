@@ -72,7 +72,11 @@ struct FolderAccess {
 
     // Spotlight silently drops the files of a protected folder that privacy protection denies, so each one in the scope is probed.
     // No scope means the whole index, which contains every protected folder.
-    func unreadableFolders(in scope: Folder?) -> [UnreadableFolder] {
+    func unreadableFolders(searching scope: Folder?) throws -> [UnreadableFolder] {
+        if let scope {
+            try checkSearchable(scope)
+        }
+
         let protectedFolders = scope.map { ProtectedFolder.inside($0, home: home) } ?? ProtectedFolder.allCases
         return protectedFolders.compactMap { protectedFolder in
             let folder = protectedFolder.folder(home: home)
@@ -80,7 +84,7 @@ struct FolderAccess {
         }
     }
 
-    func checkSearchable(_ scope: Folder) throws {
+    private func checkSearchable(_ scope: Folder) throws {
         do {
             try fileSystem.checkSearchable(scope)
         } catch {
