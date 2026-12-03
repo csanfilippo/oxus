@@ -25,11 +25,6 @@
 import Foundation
 import MCP
 
-struct UnreadableFolder: Codable {
-    let path: String
-    let fix: String
-}
-
 struct OxusResponse: Codable {
     let paths: [String]
     let unreadableFolders: [UnreadableFolder]?

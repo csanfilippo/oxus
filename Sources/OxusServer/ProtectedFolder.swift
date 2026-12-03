@@ -66,6 +66,11 @@ struct ProtectedFolderDenial: ToolFailure {
     }
 }
 
+struct UnreadableFolder: Codable {
+    let path: String
+    let fix: String
+}
+
 struct FolderAccess {
     let fileSystem: any FileSystem
     let home: Folder
