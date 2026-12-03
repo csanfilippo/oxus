@@ -72,12 +72,10 @@ struct FolderAccess {
         do {
             try fileSystem.checkSearchable(folder)
             return false
-        } catch {
-            guard case .deniedByPrivacyProtection = error else {
-                return false
-            }
-
+        } catch .deniedByPrivacyProtection {
             return true
+        } catch {
+            return false
         }
     }
 }
