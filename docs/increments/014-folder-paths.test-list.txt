@@ -1,0 +1,38 @@
+# Increment 14: folder paths - Test List
+
+## Specifications
+- Refactoring only: search and spotlight_query keep their results, errors, unreadableFolders and the folders they check, in the same order
+- Inside, strict: a folder is inside another when it lies below it; a folder is not inside itself; a shared name prefix is not enough (/Users/test/Downloads Archive is not inside /Users/test/Downloads)
+- Inside, inclusive: as strict, plus a folder counts as itself
+- A trailing slash on the containing folder does not change the answer; every folder but / itself is inside /
+- Appending a name to an absolute folder gives the folder below it, and cannot fail
+- A path relative to home: ~ is the home folder itself; ~/<rest> lies below it
+- Recognising ~ and ~/ stays in FolderArgument; Folder only joins
+
+## Test List (TDD)
+Characterisation (green on arrival, written before the refactoring):
+- [ ] A search scoped to a readable ~/Downloads checks only /Users/test/Downloads, once
+- [ ] A search scoped to / with ~/Downloads denied by privacy protection reports it in unreadableFolders
+- [ ] A search scoped to ~/ is searched in the home folder and probes Downloads, Documents and Desktop
+
+Inside:
+- [ ] A folder below another folder is inside it
+- [ ] A folder several levels below another folder is inside it
+- [ ] A folder is not inside itself
+- [ ] A folder whose path only starts with another folder's path is not inside it
+- [ ] A folder is not inside a folder below it
+- [ ] A folder is inside a containing folder written with a trailing slash
+- [ ] Every folder other than / is inside /
+- [ ] A folder is the folder or inside it when it is the same folder (inclusive only, if kept)
+
+Appending a name:
+- [ ] Appending a name to a folder gives the folder below it with that name
+- [ ] The folder below a folder is inside it
+
+Path relative to home:
+- [ ] ~ alone resolves to the home folder
+- [ ] ~/<rest> resolves to the folder below home at <rest>, several levels deep
+
+Cleanup:
+- [ ] ProtectedFolder and FolderArgument no longer read or build paths themselves, and the try! is gone
+- [ ] Every test from the 128-test baseline still passes
