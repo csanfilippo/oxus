@@ -1,6 +1,6 @@
 # Increment 15 — Photo search by camera and lens
 
-**Status:** Planned. Interviewed on 2026-12-04.
+**Status:** In progress (started 2026-12-04).
 
 ## Goal
 

@@ -35,6 +35,7 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
     let tools: [any OxusTool] = [
         SpotlightQueryTool(spotlight: spotlight, folderAccess: folderAccess),
         SearchTool(spotlight: spotlight, home: home, folderAccess: folderAccess),
+        SearchPhotosTool(),
     ]
 
     await server.withMethodHandler(ListTools.self) { _ in

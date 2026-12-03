@@ -1,0 +1,65 @@
+/*
+ MIT License
+
+ Copyright (c) 2026 Calogero Sanfilippo
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+ */
+
+import MCP
+import OxusServer
+import Testing
+
+@Suite struct SearchPhotosTests {
+    @Test func `search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated`() async throws {
+        let client = try await connectedClient()
+
+        let (tools, _) = try await client.listTools()
+
+        let searchPhotos = try #require(toolWithName(tools: tools, name: "search_photos"))
+        let input = try #require(searchPhotos.inputSchema.objectValue)
+        let inputProperties = try #require(input["properties"]?.objectValue)
+        let limit = try #require(inputProperties["limit"]?.objectValue)
+        let output = try #require(searchPhotos.outputSchema?.objectValue)
+        let outputProperties = try #require(output["properties"]?.objectValue)
+        let photos = try #require(outputProperties["photos"]?.objectValue)
+        let photo = try #require(photos["items"]?.objectValue)
+        let photoProperties = try #require(photo["properties"]?.objectValue)
+        let camera = try #require(photoProperties["camera"]?.objectValue)
+        let cameraProperties = try #require(camera["properties"]?.objectValue)
+
+        #expect(inputProperties["camera"]?.objectValue?["type"] == "string")
+        #expect(inputProperties["lens"]?.objectValue?["type"] == "string")
+        #expect(limit["type"] == "integer")
+        #expect(limit["minimum"] == 1)
+        #expect(limit["maximum"] == 100)
+        #expect(input["required"]?.arrayValue ?? [] == [])
+
+        #expect(output["required"] == ["photos", "truncated"])
+        #expect(outputProperties["truncated"]?.objectValue?["type"] == "boolean")
+        #expect(photos["type"] == "array")
+        #expect(photo["type"] == "object")
+        #expect(photo["required"] == ["path"])
+        #expect(photoProperties["path"]?.objectValue?["type"] == "string")
+        #expect(photoProperties["lens"]?.objectValue?["type"] == "string")
+        #expect(camera["type"] == "object")
+        #expect(cameraProperties["make"]?.objectValue?["type"] == "string")
+        #expect(cameraProperties["model"]?.objectValue?["type"] == "string")
+    }
+}

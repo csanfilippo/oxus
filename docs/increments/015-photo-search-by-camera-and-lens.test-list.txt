@@ -16,7 +16,7 @@
 
 ## Test List (TDD)
 - [ ] Acceptance test: a client searches photos by camera over MCP and receives each matching photo with its path, camera and lens
-- [ ] search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated
+- [x] search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated
 - [ ] A camera matches photos whose make or model contains it, ignoring case
 - [ ] A camera matches photos whose make and model joined by a space contain it
 - [ ] A lens matches photos whose lens model contains it, ignoring case

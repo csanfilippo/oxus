@@ -28,12 +28,12 @@ import OxusServer
 import Testing
 
 @Suite struct SearchTests {
-    @Test func `The server advertises search alongside spotlight_query`() async throws {
+    @Test func `The server advertises search and search_photos alongside spotlight_query`() async throws {
         let client = try await connectedClient()
 
         let (tools, _) = try await client.listTools()
 
-        #expect(Set(tools.map(\.name)) == Set(["search", "spotlight_query"]))
+        #expect(Set(tools.map(\.name)) == Set(["search", "search_photos", "spotlight_query"]))
     }
 
     @Test func `search advertises a string name_contains and an optional limit between 1 and 100`() async throws {
