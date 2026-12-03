@@ -43,6 +43,14 @@ struct SearchTool: OxusTool {
         outputSchema: OxusResponse.schema
     )
 
+    enum Error: ToolFailure {
+        case noFilters
+
+        var message: String {
+            "at least one of \(NameContainsArgument.name) or \(KindArgument.name) or \(FolderArgument.name) is required"
+        }
+    }
+
     let spotlight: any Spotlight
     let home: Folder
     let privacyProtectionProbe: PrivacyProtectionProbe
@@ -66,6 +74,8 @@ struct SearchTool: OxusTool {
                 unreadableFolders: unreadableFolders,
                 truncated: matches.truncated
             ).asResult
+        } catch SearchCriteria.Error.noFilters {
+            return Error.noFilters.asResult
         } catch let failure as any ToolFailure {
             return failure.asResult
         }

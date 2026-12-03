@@ -23,12 +23,8 @@
  */
 
 struct SearchCriteria {
-    enum Error: ToolFailure {
+    enum Error: Swift.Error {
         case noFilters
-
-        var message: String {
-            "at least one of \(NameContainsArgument.name) or \(KindArgument.name) or \(FolderArgument.name) is required"
-        }
     }
 
     let query: Query
