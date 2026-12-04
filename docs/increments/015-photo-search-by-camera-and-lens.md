@@ -31,6 +31,8 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Photo formats form a hierarchy:** RAW files of any brand descend from `public.camera-raw-image`, and every image from `public.image`, on `kMDItemContentTypeTree`; an X-T4 RAF is `com.fuji.raw-image` under both.
 - **Brand-specific settings are not indexed:** Fujifilm's film simulation, dynamic range and grain live in the maker notes, which Spotlight does not expose.
 - **Lens implies camera:** no indexed image has a lens model without a camera model.
+- **Spotlight cannot match make and model joined** (checked on 2026-12-04): its query syntax has no concatenation (`kMDItemAcquisitionMake + " " + kMDItemAcquisitionModel == ...` fails to parse), no single attribute holds both (`kMDItemCreator` is `Digital Camera X-T4 Ver2.00`), and `* == "*fujifilm x-t4*"c` over every attribute finds nothing. Splitting the text on spaces and requiring each word in make or model finds all 1,360 X-T4 shots for `fujifilm x-t4`, and the 30 iPhone X shots for `apple iphone x`, but it also matches the words in any order (`x-t4 fujifilm`).
+- **Some models repeat the make:** `Canon`/`Canon EOS 1100D`, `HP`/`HP Scanjet G3010`, so `canon eos 1100d` matches the model alone, while `FUJIFILM`/`X-T4`, `Apple`/`iPhone X` and `samsung`/`SM-G998B` need the joined form.
 - **Phones may have no lens model:** the iPhone 12 mini shots have make `Apple` and a model, but no `kMDItemLensModel`.
 
 ## Decisions
@@ -49,7 +51,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 
 ## Open decisions
 
-None.
+- **How `camera` matches the joined form,** given that Spotlight cannot match make and model joined.
 
 ## Test list
 
@@ -59,7 +61,7 @@ None.
 
 - **A photo without indexed metadata is indistinguishable from a non-match.** Of 4,576 indexed RAF files only 258 carry EXIF: about 4,000 are OneDrive placeholders (`compressed,dataless`), so the importer never read their content, and 281 local files on an external volume also lack it, for an unknown reason. 22,748 camera RAW files are indexed in all.
 - **No always-indexed system file carries camera data:** nothing under `/System`, `/Library` or `/Applications` has a make, model or lens indexed (checked on 2026-12-04), so adapter and acceptance tests cannot rely on a system photo as they rely on `Finder.app`. Folders such as `/private/tmp` are not indexed (increment 5), so a photo written there at test time is not found either.
-- **The joined form spans two attributes:** `fujifilm x-t4` is not contained in make or model alone, and whether a Spotlight query can match make and model joined has not been checked.
+- **The joined form spans two attributes:** `fujifilm x-t4` is not contained in make or model alone, and Spotlight cannot match them joined (see Design).
 - **Make and model text is not standardised:** each manufacturer writes its own strings (`FUJIFILM`/`X-T4`, `Canon EOS 1100D`, `SM-G998B`).
 - **Protected folders drop photos silently:** without access to `~/Downloads`, `~/Documents` or `~/Desktop`, their photos are missing with no `unreadableFolders` until a later increment adds it.
 - **`kMDItemAperture` is not the f-number:** it holds the APEX value (8.6 for f/20).
