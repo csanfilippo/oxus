@@ -21,7 +21,7 @@
 - [x] A camera matches photos whose make or model contains it, ignoring case
 - [x] Quotes, backslashes and asterisks in the camera are matched literally
 - [ ] A camera matches photos whose make and model joined by a space contain it
-- [ ] A lens matches photos whose lens model contains it, ignoring case
+- [x] A lens matches photos whose lens model contains it, ignoring case
 - [ ] Quotes, backslashes and asterisks in the lens are matched literally
 - [ ] A camera and a lens match only photos that satisfy both
 - [ ] A photo carries its path, its camera's make and model, and its lens

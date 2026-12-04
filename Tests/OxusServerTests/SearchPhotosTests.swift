@@ -93,4 +93,13 @@ import Testing
                 == #"(kMDItemAcquisitionMake == "*\#(escapedCamera)*"c || kMDItemAcquisitionModel == "*\#(escapedCamera)*"c)"#
         )
     }
+
+    @Test func `A lens matches photos whose lens model contains it, ignoring case`() async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["lens": "xf16-80"])
+
+        #expect(spy.receivedQuery?.text == #"kMDItemLensModel == "*xf16-80*"c"#)
+    }
 }

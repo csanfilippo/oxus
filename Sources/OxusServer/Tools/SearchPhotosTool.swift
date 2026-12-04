@@ -68,8 +68,13 @@ struct SearchPhotosTool: OxusTool {
     let spotlight: any Spotlight
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
-        let camera = CameraCriterion(arguments["camera"]?.stringValue ?? "")
-        _ = try await spotlight.search(query: camera.query, limit: .default, folder: nil)
+        let query =
+            if let lens = arguments["lens"]?.stringValue {
+                Query(attribute: "kMDItemLensModel", matches: "*\(lens)*", modifiers: "c")
+            } else {
+                CameraCriterion(arguments["camera"]?.stringValue ?? "").query
+            }
+        _ = try await spotlight.search(query: query, limit: .default, folder: nil)
         return CallTool.Result()
     }
 }
