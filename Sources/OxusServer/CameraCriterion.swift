@@ -25,7 +25,7 @@
 import Foundation
 
 struct CameraCriterion {
-    let text: String
+    private let text: String
 
     init(_ text: String) {
         self.text = text
