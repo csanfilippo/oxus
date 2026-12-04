@@ -47,6 +47,10 @@ public struct Query: Sendable {
         text = "\(left.text) && \(right.text)"
     }
 
+    init(_ left: Query, or right: Query) {
+        text = "(\(left.text) || \(right.text))"
+    }
+
     static let everyFile = Query(attribute: "kMDItemDisplayName", matches: "*")
 
     static func all(of queries: [Query]) -> Query? {
