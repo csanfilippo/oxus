@@ -70,7 +70,7 @@ struct SearchPhotosTool: OxusTool {
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         let query =
             if let lens = arguments["lens"]?.stringValue {
-                Query(attribute: "kMDItemLensModel", matches: "*\(lens)*", modifiers: "c")
+                LensCriterion(lens).query
             } else {
                 CameraCriterion(arguments["camera"]?.stringValue ?? "").query
             }
