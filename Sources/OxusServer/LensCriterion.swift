@@ -24,17 +24,39 @@
 
 import MCP
 
-struct LensCriterion: NonEmptyStringArgument {
-    static let name: String = "lens"
-    static let schema: Value = .object(["type": "string"])
+struct LensCriterion {
+    enum Error: Swift.Error {
+        case blank
+    }
 
     private let text: String
 
-    init(_ argument: MCP.Value) throws(NonEmptyStringError) {
-        self.text = try Self.nonEmptyValue(of: argument)
+    init(_ text: String) throws(Error) {
+        guard !text.isBlank else {
+            throw .blank
+        }
+
+        self.text = text
     }
 
     var query: Query {
         Query(attribute: "kMDItemLensModel", contains: text, modifiers: "c")
+    }
+}
+
+struct LensArgument: NonEmptyStringArgument {
+    static let name = "lens"
+    static let schema: Value = .object(["type": "string"])
+
+    let lens: LensCriterion
+
+    init(_ argument: Value) throws(NonEmptyStringError) {
+        let text = try Self.stringValue(of: argument)
+
+        do {
+            lens = try LensCriterion(text)
+        } catch {
+            throw .empty(argument: Self.name)
+        }
     }
 }

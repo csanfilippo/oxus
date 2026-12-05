@@ -24,21 +24,42 @@
 
 import MCP
 
-struct CameraCriterion: NonEmptyStringArgument {
-    static let name: String = "camera"
-
-    static let schema: Value = .object(["type": "string"])
-
-    init(_ argument: Value) throws(NonEmptyStringError) {
-        self.text = try Self.nonEmptyValue(of: argument)
+struct CameraCriterion {
+    enum Error: Swift.Error {
+        case blank
     }
 
     private let text: String
+
+    init(_ text: String) throws(Error) {
+        guard !text.isBlank else {
+            throw .blank
+        }
+
+        self.text = text
+    }
 
     var query: Query {
         Query(
             Query(attribute: "kMDItemAcquisitionMake", contains: text, modifiers: "c"),
             or: Query(attribute: "kMDItemAcquisitionModel", contains: text, modifiers: "c")
         )
+    }
+}
+
+struct CameraArgument: NonEmptyStringArgument {
+    static let name = "camera"
+    static let schema: Value = .object(["type": "string"])
+
+    let camera: CameraCriterion
+
+    init(_ argument: Value) throws(NonEmptyStringError) {
+        let text = try Self.stringValue(of: argument)
+
+        do {
+            camera = try CameraCriterion(text)
+        } catch {
+            throw .empty(argument: Self.name)
+        }
     }
 }

@@ -30,7 +30,7 @@ struct SearchPhotosTool: OxusTool {
         case noFilters
 
         var message: String {
-            "at least one of \(CameraCriterion.name) or \(LensCriterion.name) is required"
+            "at least one of \(CameraArgument.name) or \(LensArgument.name) is required"
         }
     }
 
@@ -40,8 +40,8 @@ struct SearchPhotosTool: OxusTool {
         inputSchema: .object([
             "type": "object",
             "properties": .object([
-                CameraCriterion.name: CameraCriterion.schema,
-                LensCriterion.name: LensCriterion.schema,
+                CameraArgument.name: CameraArgument.schema,
+                LensArgument.name: LensArgument.schema,
                 LimitArgument.name: LimitArgument.schema,
             ]),
             "required": [],
@@ -78,8 +78,8 @@ struct SearchPhotosTool: OxusTool {
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         do {
-            let camera = try arguments.optional(CameraCriterion.self)
-            let lens = try arguments.optional(LensCriterion.self)
+            let camera = try arguments.optional(CameraArgument.self)?.camera
+            let lens = try arguments.optional(LensArgument.self)?.lens
 
             let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
 
