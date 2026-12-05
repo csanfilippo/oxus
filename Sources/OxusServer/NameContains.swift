@@ -25,22 +25,14 @@
 import MCP
 
 struct NameContains {
-    enum Error: Swift.Error {
-        case blank
-    }
+    let text: NonBlankText
 
-    let text: String
-
-    init(_ text: String) throws(Error) {
-        guard !text.isBlank else {
-            throw .blank
-        }
-
+    init(_ text: NonBlankText) {
         self.text = text
     }
 
     var query: Query {
-        Query(attribute: "kMDItemDisplayName", contains: text, modifiers: "cd")
+        Query(attribute: "kMDItemDisplayName", contains: text.value, modifiers: "cd")
     }
 }
 
@@ -54,12 +46,6 @@ struct NameContainsArgument: NonEmptyStringArgument {
     let nameContains: NameContains
 
     init(_ argument: Value) throws(NonEmptyStringError) {
-        let text = try Self.stringValue(of: argument)
-
-        do {
-            nameContains = try NameContains(text)
-        } catch {
-            throw .empty(argument: Self.name)
-        }
+        nameContains = NameContains(try Self.nonBlankText(of: argument))
     }
 }

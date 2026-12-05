@@ -26,11 +26,11 @@ import Testing
 
 @testable import OxusServer
 
-@Suite struct NameContainsTests {
+@Suite struct NonBlankTextTests {
     @Test(arguments: ["", "   ", "\n\t"])
     func `Blank text is rejected`(text: String) {
-        #expect(throws: NameContains.Error.blank) {
-            try NameContains(text)
+        #expect(throws: NonBlankText.Error.blank) {
+            try NonBlankText(text)
         }
     }
 }

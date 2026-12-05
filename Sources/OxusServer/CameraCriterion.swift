@@ -25,24 +25,16 @@
 import MCP
 
 struct CameraCriterion {
-    enum Error: Swift.Error {
-        case blank
-    }
+    private let text: NonBlankText
 
-    private let text: String
-
-    init(_ text: String) throws(Error) {
-        guard !text.isBlank else {
-            throw .blank
-        }
-
+    init(_ text: NonBlankText) {
         self.text = text
     }
 
     var query: Query {
         Query(
-            Query(attribute: "kMDItemAcquisitionMake", contains: text, modifiers: "c"),
-            or: Query(attribute: "kMDItemAcquisitionModel", contains: text, modifiers: "c")
+            Query(attribute: "kMDItemAcquisitionMake", contains: text.value, modifiers: "c"),
+            or: Query(attribute: "kMDItemAcquisitionModel", contains: text.value, modifiers: "c")
         )
     }
 }
@@ -54,12 +46,6 @@ struct CameraArgument: NonEmptyStringArgument {
     let camera: CameraCriterion
 
     init(_ argument: Value) throws(NonEmptyStringError) {
-        let text = try Self.stringValue(of: argument)
-
-        do {
-            camera = try CameraCriterion(text)
-        } catch {
-            throw .empty(argument: Self.name)
-        }
+        camera = CameraCriterion(try Self.nonBlankText(of: argument))
     }
 }

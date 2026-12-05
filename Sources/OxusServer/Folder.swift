@@ -81,7 +81,7 @@ struct FolderArgument: NonEmptyStringArgument {
     private let path: String
 
     init(_ argument: Value) throws(NonEmptyStringError) {
-        path = try Self.nonEmptyValue(of: argument)
+        path = try Self.nonBlankText(of: argument).value
     }
 
     func folder(home: Folder) throws(Error) -> Folder {

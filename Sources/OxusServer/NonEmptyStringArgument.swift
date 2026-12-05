@@ -47,10 +47,14 @@ extension NonEmptyStringArgument {
         return string
     }
 
-    static func nonEmptyValue(of argument: Value) throws(NonEmptyStringError) -> String {
+    static func nonBlankText(of argument: Value) throws(NonEmptyStringError) -> NonBlankText {
         let string = try stringValue(of: argument)
-        guard !string.isBlank else { throw .empty(argument: name) }
-        return string
+
+        do {
+            return try NonBlankText(string)
+        } catch {
+            throw .empty(argument: name)
+        }
     }
 }
 

@@ -25,22 +25,14 @@
 import MCP
 
 struct LensCriterion {
-    enum Error: Swift.Error {
-        case blank
-    }
+    private let text: NonBlankText
 
-    private let text: String
-
-    init(_ text: String) throws(Error) {
-        guard !text.isBlank else {
-            throw .blank
-        }
-
+    init(_ text: NonBlankText) {
         self.text = text
     }
 
     var query: Query {
-        Query(attribute: "kMDItemLensModel", contains: text, modifiers: "c")
+        Query(attribute: "kMDItemLensModel", contains: text.value, modifiers: "c")
     }
 }
 
@@ -51,12 +43,6 @@ struct LensArgument: NonEmptyStringArgument {
     let lens: LensCriterion
 
     init(_ argument: Value) throws(NonEmptyStringError) {
-        let text = try Self.stringValue(of: argument)
-
-        do {
-            lens = try LensCriterion(text)
-        } catch {
-            throw .empty(argument: Self.name)
-        }
+        lens = LensCriterion(try Self.nonBlankText(of: argument))
     }
 }
