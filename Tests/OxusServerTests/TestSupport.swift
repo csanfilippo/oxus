@@ -42,8 +42,9 @@ final class SpySpotlight: Spotlight, @unchecked Sendable {
     private(set) var receivedLimit: Limit?
     private(set) var receivedFolder: Folder?
 
-    private let result: [String]
-    init(result: [String] = []) { self.result = result }
+    private let result: [SpotlightItem]
+    init(result: [String] = []) { self.result = result.map { SpotlightItem(path: $0, attributes: [:]) } }
+    init(result: [SpotlightItem]) { self.result = result }
     func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
         receivedQuery = query
         receivedLimit = limit
@@ -51,7 +52,7 @@ final class SpySpotlight: Spotlight, @unchecked Sendable {
 
         let truncated = result.count > limit.value
 
-        return SpotlightMatches(paths: Array(result.prefix(limit.value)), truncated: truncated)
+        return SpotlightMatches(items: Array(result.prefix(limit.value)), truncated: truncated)
     }
 }
 
@@ -123,7 +124,7 @@ final class CheckedPathsRecordingSpotlight: Spotlight, @unchecked Sendable {
 
     func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
         checkedPathsWhenSearched = fileSystem.checkedPaths
-        return SpotlightMatches(paths: [], truncated: false)
+        return SpotlightMatches(items: [], truncated: false)
     }
 }
 

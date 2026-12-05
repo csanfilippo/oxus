@@ -56,7 +56,10 @@ public struct CoreServicesSpotlight: Spotlight {
             return MDItemCopyAttribute(item, kMDItemPath) as? String
         }
 
-        return SpotlightMatches(paths: paths, truncated: resultCount > limit.value)
+        return SpotlightMatches(
+            items: paths.map { SpotlightItem(path: $0, attributes: [:]) },
+            truncated: resultCount > limit.value
+        )
     }
 
     public init() {}

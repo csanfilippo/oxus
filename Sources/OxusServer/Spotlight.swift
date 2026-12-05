@@ -36,12 +36,26 @@ public enum SpotlightError: Error, ToolFailure {
     }
 }
 
+public struct SpotlightItem: Sendable {
+    public let path: String
+    public let attributes: [String: String]
+
+    public init(path: String, attributes: [String: String]) {
+        self.path = path
+        self.attributes = attributes
+    }
+}
+
 public struct SpotlightMatches: Sendable {
-    public let paths: [String]
+    public let items: [SpotlightItem]
     public let truncated: Bool
 
-    public init(paths: [String], truncated: Bool) {
-        self.paths = paths
+    public var paths: [String] {
+        items.map(\.path)
+    }
+
+    public init(items: [SpotlightItem], truncated: Bool) {
+        self.items = items
         self.truncated = truncated
     }
 }
