@@ -46,6 +46,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Photo means image with camera data, not RAW only** (2026-12-04): RAW only would add a clause and drop 1,102 of the 1,360 X-T4 shots, which are JPEGs, and every phone shot. The definition becomes explicit in increment 16, where a date alone would also match screenshots.
 - **No shared filters in this slice** (2026-12-04): `folder` and `name_contains` would widen the scope; they are another increment, and `unreadableFolders` comes with `folder`.
 - **Nested `camera` object** (2026-12-04), grouping what the `camera` argument matches; absent values are left out, as `unreadableFolders` is.
+- **Attributes cross the `Spotlight` port by name** (2026-12-06): the port returns each match with the `kMDItem` attributes asked for, and `OxusServer` turns them into a photo. `OxusServer` already writes `kMDItem` names in queries, and leaving out a value Spotlight does not have stays testable with `SpySpotlight`; the cost is that values are untyped until `OxusServer` reads them.
 - **The description warns about missing metadata** (2026-12-04), as `search` does for unindexed folders, rather than counting what was missed.
 - **RAW+JPEG pairs stay two photos** (2026-12-04).
 
