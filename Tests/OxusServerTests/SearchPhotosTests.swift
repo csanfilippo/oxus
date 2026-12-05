@@ -131,4 +131,14 @@ import Testing
                 == #"(kMDItemAcquisitionMake == "*x-t4*"c || kMDItemAcquisitionModel == "*x-t4*"c) && kMDItemLensModel == "*xf16-80*"c"#
         )
     }
+
+    @Test func `A search with neither camera nor lens is rejected as an error result`() async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        let (content, isError) = try await client.callTool(name: "search_photos", arguments: [:])
+
+        #expect(isError == true)
+        #expect(texts(in: content).first?.contains("at least one of camera or lens is required") == true)
+    }
 }

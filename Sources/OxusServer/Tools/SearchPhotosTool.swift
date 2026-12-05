@@ -25,14 +25,23 @@
 import MCP
 
 struct SearchPhotosTool: OxusTool {
+
+    enum Error: ToolFailure {
+        case noFilters
+
+        var message: String {
+            "at least one of \(CameraCriterion.name) or \(LensCriterion.name) is required"
+        }
+    }
+
     let definition: Tool = Tool(
         name: "search_photos",
         description: nil,
         inputSchema: .object([
             "type": "object",
             "properties": .object([
-                "camera": .object(["type": "string"]),
-                "lens": .object(["type": "string"]),
+                CameraCriterion.name: CameraCriterion.schema,
+                LensCriterion.name: LensCriterion.schema,
                 LimitArgument.name: LimitArgument.schema,
             ]),
             "required": [],
@@ -68,14 +77,16 @@ struct SearchPhotosTool: OxusTool {
     let spotlight: any Spotlight
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
-        let criteria = [
-            arguments["camera"]?.stringValue.map { CameraCriterion($0).query },
-            arguments["lens"]?.stringValue.map { LensCriterion($0).query },
-        ]
-        guard let query = Query.all(of: criteria.compactMap { $0 }) else {
+        do {
+            let camera = try arguments.optional(CameraCriterion.self)
+            let lens = try arguments.optional(LensCriterion.self)
+
+            let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
+
+            _ = try await spotlight.search(query: criteria.query, limit: .default, folder: nil)
             return CallTool.Result()
+        } catch SearchPhotosCriteria.Error.noFilters {
+            return Error.noFilters.asResult
         }
-        _ = try await spotlight.search(query: query, limit: .default, folder: nil)
-        return CallTool.Result()
     }
 }

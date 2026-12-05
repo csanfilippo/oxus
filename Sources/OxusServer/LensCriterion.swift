@@ -22,11 +22,16 @@
  SOFTWARE.
  */
 
-struct LensCriterion {
+import MCP
+
+struct LensCriterion: NonEmptyStringArgument {
+    static let name: String = "lens"
+    static let schema: Value = .object(["type": "string"])
+
     private let text: String
 
-    init(_ text: String) {
-        self.text = text
+    init(_ argument: MCP.Value) throws(NonEmptyStringError) {
+        self.text = try Self.nonEmptyValue(of: argument)
     }
 
     var query: Query {

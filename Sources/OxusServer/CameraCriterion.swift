@@ -22,12 +22,18 @@
  SOFTWARE.
  */
 
-struct CameraCriterion {
-    private let text: String
+import MCP
 
-    init(_ text: String) {
-        self.text = text
+struct CameraCriterion: NonEmptyStringArgument {
+    static let name: String = "camera"
+
+    static let schema: Value = .object(["type": "string"])
+
+    init(_ argument: Value) throws(NonEmptyStringError) {
+        self.text = try Self.nonEmptyValue(of: argument)
     }
+
+    private let text: String
 
     var query: Query {
         Query(
