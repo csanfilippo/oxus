@@ -29,11 +29,11 @@ struct SearchPhotosCriteria {
 
     let query: Query
 
-    init(camera: CameraCriterion?, lens: LensCriterion?) throws {
+    init(camera: CameraCriterion?, lens: LensCriterion?) throws(Error) {
         let filters = [camera?.query, lens?.query].compactMap { $0 }
 
         guard let query = Query.all(of: filters) else {
-            throw Error.noFilters
+            throw .noFilters
         }
 
         self.query = query
