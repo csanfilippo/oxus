@@ -119,4 +119,16 @@ import Testing
 
         #expect(spy.receivedQuery?.text == #"kMDItemLensModel == "*xf16-80*"c"#)
     }
+
+    @Test func `A camera and a lens match only photos that satisfy both`() async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["camera": "x-t4", "lens": "xf16-80"])
+
+        #expect(
+            spy.receivedQuery?.text
+                == #"(kMDItemAcquisitionMake == "*x-t4*"c || kMDItemAcquisitionModel == "*x-t4*"c) && kMDItemLensModel == "*xf16-80*"c"#
+        )
+    }
 }

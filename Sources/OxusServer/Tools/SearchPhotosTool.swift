@@ -68,12 +68,13 @@ struct SearchPhotosTool: OxusTool {
     let spotlight: any Spotlight
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
-        let query =
-            if let lens = arguments["lens"]?.stringValue {
-                LensCriterion(lens).query
-            } else {
-                CameraCriterion(arguments["camera"]?.stringValue ?? "").query
-            }
+        let criteria = [
+            arguments["camera"]?.stringValue.map { CameraCriterion($0).query },
+            arguments["lens"]?.stringValue.map { LensCriterion($0).query },
+        ]
+        guard let query = Query.all(of: criteria.compactMap { $0 }) else {
+            return CallTool.Result()
+        }
         _ = try await spotlight.search(query: query, limit: .default, folder: nil)
         return CallTool.Result()
     }
