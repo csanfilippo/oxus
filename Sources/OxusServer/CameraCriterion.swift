@@ -22,8 +22,6 @@
  SOFTWARE.
  */
 
-import Foundation
-
 struct CameraCriterion {
     private let text: String
 
@@ -33,16 +31,8 @@ struct CameraCriterion {
 
     var query: Query {
         Query(
-            Query(attribute: "kMDItemAcquisitionMake", matches: "*\(literalText)*", modifiers: "c"),
-            or: Query(attribute: "kMDItemAcquisitionModel", matches: "*\(literalText)*", modifiers: "c")
+            Query(attribute: "kMDItemAcquisitionMake", contains: text, modifiers: "c"),
+            or: Query(attribute: "kMDItemAcquisitionModel", contains: text, modifiers: "c")
         )
-    }
-
-    // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.
-    private var literalText: String {
-        text
-            .replacingOccurrences(of: #"\"#, with: #"\\"#)
-            .replacingOccurrences(of: #"""#, with: #"\""#)
-            .replacingOccurrences(of: "*", with: #"\*"#)
     }
 }

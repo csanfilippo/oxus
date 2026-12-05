@@ -22,8 +22,6 @@
  SOFTWARE.
  */
 
-import Foundation
-
 struct LensCriterion {
     private let text: String
 
@@ -32,14 +30,6 @@ struct LensCriterion {
     }
 
     var query: Query {
-        Query(attribute: "kMDItemLensModel", matches: "*\(literalText)*", modifiers: "c")
-    }
-
-    // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.
-    private var literalText: String {
-        text
-            .replacingOccurrences(of: #"\"#, with: #"\\"#)
-            .replacingOccurrences(of: #"""#, with: #"\""#)
-            .replacingOccurrences(of: "*", with: #"\*"#)
+        Query(attribute: "kMDItemLensModel", contains: text, modifiers: "c")
     }
 }

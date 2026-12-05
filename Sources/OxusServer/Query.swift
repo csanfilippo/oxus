@@ -22,6 +22,7 @@
  SOFTWARE.
  */
 
+import Foundation
 import MCP
 
 public struct Query: Sendable {
@@ -41,6 +42,16 @@ public struct Query: Sendable {
 
     init(attribute: String, matches pattern: String, modifiers: String = "") {
         text = #"\#(attribute) == "\#(pattern)"\#(modifiers)"#
+    }
+
+    // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.
+    init(attribute: String, contains text: String, modifiers: String) {
+        let literalText =
+            text
+            .replacingOccurrences(of: #"\"#, with: #"\\"#)
+            .replacingOccurrences(of: #"""#, with: #"\""#)
+            .replacingOccurrences(of: "*", with: #"\*"#)
+        self.init(attribute: attribute, matches: "*\(literalText)*", modifiers: modifiers)
     }
 
     private init(_ left: Query, and right: Query) {
