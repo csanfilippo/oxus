@@ -26,7 +26,7 @@
 
 import AppKit
 
-let width: CGFloat = 1000
+let width: CGFloat = 1150
 let height: CGFloat = 520
 let scale: CGFloat = 2
 
@@ -41,20 +41,25 @@ struct Node {
 
 let boxHeight: CGFloat = 78
 
-let toolArgument = Node(name: "ToolArgument", stereotype: "protocol", file: "ToolArgument.swift", center: .init(x: 560, y: 110), width: 220)
+let toolArgument = Node(name: "ToolArgument", stereotype: "protocol", file: "ToolArgument.swift", center: .init(x: 700, y: 110), width: 220)
 let nonEmpty = Node(
-    name: "NonEmptyStringArgument", stereotype: "protocol", file: "NonEmptyStringArgument.swift", center: .init(x: 345, y: 270), width: 250)
-let limitArgument = Node(name: "LimitArgument", stereotype: "struct", file: "Limit.swift", center: .init(x: 640, y: 270), width: 170)
-let kindArgument = Node(name: "KindArgument", stereotype: "struct", file: "Kind.swift", center: .init(x: 840, y: 270), width: 170)
+    name: "NonEmptyStringArgument", stereotype: "protocol", file: "NonEmptyStringArgument.swift", center: .init(x: 575, y: 270), width: 250)
+let limitArgument = Node(name: "LimitArgument", stereotype: "struct", file: "Limit.swift", center: .init(x: 840, y: 270), width: 170)
+let kindArgument = Node(name: "KindArgument", stereotype: "struct", file: "Kind.swift", center: .init(x: 1040, y: 270), width: 170)
 let queryArgument = Node(name: "QueryArgument", stereotype: "struct", file: "Query.swift", center: .init(x: 125, y: 430), width: 210)
 let nameContainsArgument = Node(
-    name: "NameContainsArgument", stereotype: "struct", file: "NameContains.swift", center: .init(x: 345, y: 430), width: 210)
-let folderArgument = Node(name: "FolderArgument", stereotype: "struct", file: "Folder.swift", center: .init(x: 565, y: 430), width: 210)
+    name: "NameContainsArgument", stereotype: "struct", file: "NameContains.swift", center: .init(x: 350, y: 430), width: 210)
+let folderArgument = Node(name: "FolderArgument", stereotype: "struct", file: "Folder.swift", center: .init(x: 575, y: 430), width: 210)
+let cameraArgument = Node(
+    name: "CameraArgument", stereotype: "struct", file: "CameraCriterion.swift", center: .init(x: 800, y: 430), width: 210)
+let lensArgument = Node(name: "LensArgument", stereotype: "struct", file: "LensCriterion.swift", center: .init(x: 1025, y: 430), width: 210)
 
-let nodes = [toolArgument, nonEmpty, limitArgument, kindArgument, queryArgument, nameContainsArgument, folderArgument]
+let nodes = [
+    toolArgument, nonEmpty, limitArgument, kindArgument, queryArgument, nameContainsArgument, folderArgument, cameraArgument, lensArgument,
+]
 let edges: [(parent: Node, children: [Node])] = [
     (toolArgument, [nonEmpty, limitArgument, kindArgument]),
-    (nonEmpty, [queryArgument, nameContainsArgument, folderArgument]),
+    (nonEmpty, [queryArgument, nameContainsArgument, folderArgument, cameraArgument, lensArgument]),
 ]
 
 let rep = NSBitmapImageRep(

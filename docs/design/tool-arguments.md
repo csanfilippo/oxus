@@ -13,6 +13,8 @@ Each argument has a domain type and an argument type, side by side in one file:
 | `query` | `Query` | `QueryArgument` | `Query.swift` |
 | `name_contains` | `NameContains` | `NameContainsArgument` | `NameContains.swift` |
 | `folder` | `Folder` | `FolderArgument` | `Folder.swift` |
+| `camera` | `CameraCriterion` | `CameraArgument` | `CameraCriterion.swift` |
+| `lens` | `LensCriterion` | `LensArgument` | `LensCriterion.swift` |
 | `kind` | `Kind` | `KindArgument` | `Kind.swift` |
 | `limit` | `Limit` | `LimitArgument` | `Limit.swift` |
 
@@ -21,10 +23,14 @@ Each argument has a domain type and an argument type, side by side in one file:
 
 Keeping the two apart means the `Spotlight` port and its adapters never see MCP, and a domain rule is written once, whichever tool uses it.
 
+## Non-blank text
+
+`NonBlankText` holds the rule that text must not be blank. `NameContains`, `CameraCriterion` and `LensCriterion` take one, so they cannot be built from blank text and do not check it themselves. `Query` still checks the rule on its own: it is public, and the `spotlight_query` tool and the adapters build it from a `String`.
+
 ## The protocols
 
 - **`ToolArgument`** is what every argument type conforms to: a `name`, a `schema`, and an `init` from a `Value`. A tool's arguments dictionary reads one with `required(_:)`, which fails with `MissingArgument` when the client left it out, or `optional(_:)`, which returns `nil`.
-- **`NonEmptyStringArgument`** refines it for arguments that must be a string that is not blank: `query`, `name_contains` and `folder`. It rejects anything else with the same message for all three.
+- **`NonEmptyStringArgument`** refines it for arguments that must be a string that is not blank: `query`, `name_contains`, `folder`, `camera` and `lens`. It rejects anything else with the same message for all of them. Its `nonBlankText(of:)` reads the `Value` into a `NonBlankText`.
 
 ## Regenerating the diagram
 
