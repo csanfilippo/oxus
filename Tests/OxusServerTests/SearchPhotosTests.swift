@@ -93,6 +93,23 @@ import Testing
                 == #"(kMDItemAcquisitionMake == "*\#(escapedCamera)*"c || kMDItemAcquisitionModel == "*\#(escapedCamera)*"c)"#
         )
     }
+    @Test(arguments: [
+        (#"say "hi""#, #"say \"hi\""#),
+        (#"C:\temp"#, #"C:\\temp"#),
+        ("*.txt", #"\*.txt"#),
+        (#"\""#, #"\\\""#),
+    ])
+    func `Quotes, backslashes and asterisks in the lens are matched literally`(lens: String, escapedLens: String) async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["lens": .string(lens)])
+
+        #expect(
+            spy.receivedQuery?.text
+                == #"kMDItemLensModel == "*\#(escapedLens)*"c"#
+        )
+    }
 
     @Test func `A lens matches photos whose lens model contains it, ignoring case`() async throws {
         let spy = SpySpotlight()
