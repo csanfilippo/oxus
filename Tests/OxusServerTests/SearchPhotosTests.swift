@@ -141,4 +141,25 @@ import Testing
         #expect(isError == true)
         #expect(texts(in: content).first?.contains("at least one of camera or lens is required") == true)
     }
+
+    @Test(arguments: [
+        ("camera", Value.string(""), "camera cannot be empty"),
+        ("camera", "   ", "camera cannot be empty"),
+        ("camera", 42, "camera must be a string"),
+        ("lens", "", "lens cannot be empty"),
+        ("lens", "   ", "lens cannot be empty"),
+        ("lens", 42, "lens must be a string"),
+    ])
+    func `A blank or non-string camera or lens is rejected as an error result`(
+        argument: String,
+        value: Value,
+        message: String
+    ) async throws {
+        let client = try await connectedClient()
+
+        let (content, isError) = try await client.callTool(name: "search_photos", arguments: [argument: value])
+
+        #expect(isError == true)
+        #expect(texts(in: content).first?.contains(message) == true)
+    }
 }
