@@ -33,7 +33,7 @@ struct SearchCriteria {
     init(nameContains: NameContains? = nil, kind: Kind? = nil, folder: Folder? = nil) throws(Error) {
         let filters = [nameContains?.query, kind?.query].compactMap { $0 }
 
-        switch (Query.all(of: filters), folder) {
+        switch (Query(allOf: filters), folder) {
         case (let query?, _): self.query = query
         case (nil, _?): query = .everyFile
         case (nil, nil): throw .noFilters

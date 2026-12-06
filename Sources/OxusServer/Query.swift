@@ -76,6 +76,11 @@ public struct Query: Sendable {
         isConjunction = true
     }
 
+    init?(allOf queries: [Query]) {
+        guard let first = queries.first else { return nil }
+        self = queries.dropFirst().reduce(first) { Query($0, and: $1) }
+    }
+
     // A conjunction among alternatives is bracketed, so the grouping never rests on Spotlight's operator precedence.
     init(anyOf queries: [Query]) {
         let alternatives = queries.map { $0.isConjunction ? "(\($0.text))" : $0.text }
@@ -83,11 +88,6 @@ public struct Query: Sendable {
     }
 
     static let everyFile = Query(attribute: "kMDItemDisplayName", matches: "*")
-
-    static func all(of queries: [Query]) -> Query? {
-        guard let first = queries.first else { return nil }
-        return queries.dropFirst().reduce(first) { Query($0, and: $1) }
-    }
 }
 
 struct QueryArgument: NonEmptyStringArgument {
