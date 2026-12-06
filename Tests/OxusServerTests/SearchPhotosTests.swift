@@ -191,4 +191,43 @@ import Testing
             ]
         )
     }
+
+    @Test func `A value Spotlight does not have is left out of the photo`() async throws {
+        let spy = SpySpotlight(result: [
+            SpotlightItem(
+                path: "/Pictures/IMG_0001.HEIC",
+                attributes: [
+                    "kMDItemAcquisitionMake": "Apple",
+                    "kMDItemAcquisitionModel": "iPhone 12 mini",
+                ]
+            ),
+            SpotlightItem(
+                path: "/Pictures/DSCF0002.RAF",
+                attributes: [
+                    "kMDItemAcquisitionModel": "X-T4",
+                    "kMDItemLensModel": "XF16-80mmF4 R OIS WR",
+                ]
+            ),
+        ])
+        let client = try await connectedClient(spotlight: spy)
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "i"]))).value
+
+        #expect(
+            result.structuredContent == [
+                "photos": [
+                    [
+                        "path": "/Pictures/IMG_0001.HEIC",
+                        "camera": ["make": "Apple", "model": "iPhone 12 mini"],
+                    ],
+                    [
+                        "path": "/Pictures/DSCF0002.RAF",
+                        "camera": ["model": "X-T4"],
+                        "lens": "XF16-80mmF4 R OIS WR",
+                    ],
+                ],
+                "truncated": false,
+            ]
+        )
+    }
 }

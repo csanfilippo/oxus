@@ -30,13 +30,23 @@ struct PhotosResponse: Codable, ResultConvertible {
     struct Photo: Codable {
 
         struct Camera: Codable {
-            let make: String
+            let make: String?
             let model: String
+
+            init?(make: String?, model: String?) {
+
+                guard let model else {
+                    return nil
+                }
+
+                self.make = make
+                self.model = model
+            }
         }
 
         let path: String
-        let camera: Camera
-        let lens: String
+        let camera: Camera?
+        let lens: String?
     }
 
     let truncated: Bool
@@ -96,17 +106,16 @@ struct PhotosResponse: Codable, ResultConvertible {
 
 extension Array where Element == SpotlightItem {
     var asPhotos: [PhotosResponse.Photo] {
-        compactMap(\.asPhoto)
+        map(\.asPhoto)
     }
 }
 
 extension SpotlightItem {
-    var asPhoto: PhotosResponse.Photo? {
-        guard let make = attributes["kMDItemAcquisitionMake"], let model = attributes["kMDItemAcquisitionModel"],
-            let lens = attributes["kMDItemLensModel"]
-        else {
-            return nil
-        }
+    var asPhoto: PhotosResponse.Photo {
+        let make = attributes["kMDItemAcquisitionMake"]
+        let model = attributes["kMDItemAcquisitionModel"]
+
+        let lens = attributes["kMDItemLensModel"]
 
         return .init(path: path, camera: .init(make: make, model: model), lens: lens)
     }
