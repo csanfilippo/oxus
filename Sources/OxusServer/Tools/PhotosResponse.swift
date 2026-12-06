@@ -55,11 +55,13 @@ struct PhotosResponse: Codable, ResultConvertible {
         }
     }
 
-    let truncated: Bool
     let photos: [Photo]
+    let unreadableFolders: [UnreadableFolder]?
+    let truncated: Bool
 
-    init(photos: [Photo], truncated: Bool) {
+    init(photos: [Photo], unreadableFolders: [UnreadableFolder] = [], truncated: Bool) {
         self.photos = photos
+        self.unreadableFolders = unreadableFolders.isEmpty ? nil : unreadableFolders
         self.truncated = truncated
     }
 
@@ -101,6 +103,7 @@ struct PhotosResponse: Codable, ResultConvertible {
                 ]),
                 "description": "Matching photos, in Spotlight's order. Each file is its own photo, so a RAW and its JPEG are two photos",
             ]),
+            "unreadableFolders": UnreadableFolder.schema(missingFrom: "photos"),
             "truncated": .object([
                 "type": "boolean",
                 "description": "True when more matches exist than photos holds, so raise limit or narrow the search",

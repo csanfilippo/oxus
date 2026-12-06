@@ -44,25 +44,7 @@ struct PathsResponse: Codable, ResultConvertible {
                 "items": .object(["type": "string"]),
                 "description": "Paths of the matching files, in Spotlight's order",
             ]),
-            "unreadableFolders": .object([
-                "type": "array",
-                "items": .object([
-                    "type": "object",
-                    "properties": .object([
-                        "path": .object([
-                            "type": "string",
-                            "description": "Path of a protected folder that oxus cannot read",
-                        ]),
-                        "fix": .object([
-                            "type": "string",
-                            "description": "What the user has to change for oxus to read the folder",
-                        ]),
-                    ]),
-                    "required": ["path", "fix"],
-                ]),
-                "description":
-                    "Protected folders macOS privacy protection denies to oxus. Their files are missing from paths until the user applies the fix",
-            ]),
+            "unreadableFolders": UnreadableFolder.schema(missingFrom: "paths"),
             "truncated": .object([
                 "type": "boolean",
                 "description": "True when more matches exist than paths holds, so raise limit or narrow the search",

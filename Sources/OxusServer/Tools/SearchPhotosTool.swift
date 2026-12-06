@@ -43,6 +43,7 @@ struct SearchPhotosTool: OxusTool {
     )
 
     let spotlight: any Spotlight
+    let folderAccess: FolderAccess
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         do {
@@ -52,6 +53,7 @@ struct SearchPhotosTool: OxusTool {
             let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
             let limit = try LimitArgument.limit(in: arguments)
 
+            let unreadableFolders = folderAccess.unreadableFolders(in: nil)
             let matches = try await spotlight.search(
                 query: criteria.query,
                 limit: limit,
@@ -60,6 +62,7 @@ struct SearchPhotosTool: OxusTool {
             )
             return try PhotosResponse(
                 photos: matches.items.map(PhotosResponse.Photo.init),
+                unreadableFolders: unreadableFolders,
                 truncated: matches.truncated
             ).asResult
         } catch SearchPhotosCriteria.Error.noFilters {

@@ -279,6 +279,21 @@ import Testing
         #expect(structuredContent["unreadableFolders"] == nil)
     }
 
+    @Test func `a client searches photos with a temporary home whose protected folders are readable and receives no unreadableFolders`()
+        async throws
+    {
+        let client = try await connectedClient(spotlight: CoreServicesSpotlight())
+
+        let result = try await client.send(
+            CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))
+        ).value
+        let structuredContent = try #require(result.structuredContent?.objectValue)
+
+        #expect(result.isError != true)
+        #expect(structuredContent["photos"] != nil)
+        #expect(structuredContent["unreadableFolders"] == nil)
+    }
+
     @Test
     func
         `a client sends more concurrent spotlight_query calls for Finder.app than the Mac has CPUs and every call receives Finder's path`()

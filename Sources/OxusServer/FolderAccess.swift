@@ -22,6 +22,8 @@
  SOFTWARE.
  */
 
+import MCP
+
 struct ProtectedFolderDenial: ToolFailure {
     let path: String
     let protectedFolder: ProtectedFolder
@@ -34,6 +36,28 @@ struct ProtectedFolderDenial: ToolFailure {
 struct UnreadableFolder: Codable {
     let path: String
     let fix: String
+
+    static func schema(missingFrom resultField: String) -> Value {
+        .object([
+            "type": "array",
+            "items": .object([
+                "type": "object",
+                "properties": .object([
+                    "path": .object([
+                        "type": "string",
+                        "description": "Path of a protected folder that oxus cannot read",
+                    ]),
+                    "fix": .object([
+                        "type": "string",
+                        "description": "What the user has to change for oxus to read the folder",
+                    ]),
+                ]),
+                "required": ["path", "fix"],
+            ]),
+            "description":
+                "Protected folders macOS privacy protection denies to oxus. Their files are missing from \(resultField) until the user applies the fix",
+        ])
+    }
 }
 
 struct FolderAccess {

@@ -22,6 +22,7 @@
  SOFTWARE.
  */
 
+import Foundation
 import MCP
 import OxusServer
 import Testing
@@ -317,5 +318,154 @@ import Testing
                 "truncated": true,
             ]
         )
+    }
+
+    @Test
+    func `search_photos advertises unreadableFolders in its output schema, not required, each entry with path and fix`() async throws {
+        let client = try await connectedClient()
+
+        let (tools, _) = try await client.listTools()
+        let schema = try #require(toolWithName(tools: tools, name: "search_photos")?.outputSchema?.objectValue)
+        let unreadableFolders = try #require(schema["properties"]?.objectValue?["unreadableFolders"]?.objectValue)
+        let item = try #require(unreadableFolders["items"]?.objectValue)
+        let itemProperties = try #require(item["properties"]?.objectValue)
+        let description = try #require(unreadableFolders["description"]?.stringValue)
+
+        #expect(schema["required"] == ["photos", "truncated"])
+        #expect(unreadableFolders["type"] == "array")
+        #expect(item["type"] == "object")
+        #expect(itemProperties["path"]?.objectValue?["type"] == "string")
+        #expect(itemProperties["fix"]?.objectValue?["type"] == "string")
+        #expect(item["required"] == ["path", "fix"])
+        #expect(description.contains("missing from photos"))
+    }
+
+    @Test
+    func
+        `search_photos with ~/Downloads denied by privacy protection returns the photos Spotlight finds and one unreadableFolders entry with the Downloads path and the Files and Folders › Downloads fix`()
+        async throws
+    {
+        let fileSystem = ScriptedFileSystem(failures: [
+            "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads")
+        ])
+        let spy = SpySpotlight(result: [
+            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"])
+        ])
+        let client = try await connectedClient(spotlight: spy, fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+
+        #expect(result.isError != true)
+        #expect(
+            result.structuredContent == [
+                "photos": [
+                    ["path": "/Users/test/Pictures/DSCF0001.RAF", "camera": ["model": "X-T4"]]
+                ],
+                "unreadableFolders": [
+                    [
+                        "path": "/Users/test/Downloads",
+                        "fix":
+                            "Allow access in System Settings › Privacy & Security › Files and Folders › Downloads, for oxus if it is listed there, otherwise the app that launched oxus",
+                    ]
+                ],
+                "truncated": false,
+            ])
+    }
+
+    @Test
+    func
+        `search_photos with all three protected folders denied returns three entries in Downloads, Documents, Desktop order, each naming its own setting`()
+        async throws
+    {
+        let fileSystem = ScriptedFileSystem(failures: [
+            "/Users/test/Desktop": .deniedByPrivacyProtection(path: "/Users/test/Desktop"),
+            "/Users/test/Documents": .deniedByPrivacyProtection(path: "/Users/test/Documents"),
+            "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads"),
+        ])
+        let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+        let entries = try #require(result.structuredContent?.objectValue?["unreadableFolders"]?.arrayValue)
+
+        #expect(entries.map { $0.objectValue?["path"] } == ["/Users/test/Downloads", "/Users/test/Documents", "/Users/test/Desktop"])
+        for (entry, protectedFolder) in zip(entries, ["Downloads", "Documents", "Desktop"]) {
+            let fix = try #require(entry.objectValue?["fix"]?.stringValue)
+            #expect(fix.contains("System Settings › Privacy & Security › Files and Folders › \(protectedFolder),"))
+        }
+    }
+
+    @Test func `search_photos with all three protected folders readable returns no unreadableFolders key`() async throws {
+        let client = try await connectedClient(fileSystem: ScriptedFileSystem(), home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+
+        #expect(result.isError != true)
+        #expect(result.structuredContent == ["photos": [], "truncated": false])
+    }
+
+    @Test(arguments: [
+        FolderError.notFound(path: "/Users/test/Downloads"),
+        FolderError.deniedByFilePermissions(path: "/Users/test/Downloads"),
+        FolderError.unreadable(path: "/Users/test/Downloads", reason: "Input/output error"),
+    ])
+    func `For search_photos, a protected folder that is missing, lacks read permission or fails with another reason adds no entry`(
+        failure: FolderError
+    ) async throws {
+        let fileSystem = ScriptedFileSystem(failures: ["/Users/test/Downloads": failure])
+        let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+
+        #expect(result.isError != true)
+        #expect(result.structuredContent == ["photos": [], "truncated": false])
+    }
+
+    @Test func `search_photos probes the protected folders before Spotlight runs the query`() async throws {
+        let fileSystem = ScriptedFileSystem()
+        let spotlight = CheckedPathsRecordingSpotlight(fileSystem: fileSystem)
+        let client = try await connectedClient(spotlight: spotlight, fileSystem: fileSystem, home: "/Users/test")
+
+        _ = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+
+        #expect(spotlight.checkedPathsWhenSearched == ["/Users/test/Downloads", "/Users/test/Documents", "/Users/test/Desktop"])
+    }
+
+    @Test(
+        arguments: [
+            [:],
+            ["camera": ""],
+            ["lens": 42],
+            ["camera": "x-t4", "limit": 0],
+        ] as [[String: Value]])
+    func `A search_photos call with a rejected argument returns its error and probes no protected folder`(
+        arguments: [String: Value]
+    ) async throws {
+        let fileSystem = ScriptedFileSystem()
+        let client = try await connectedClient(fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: arguments))).value
+
+        #expect(result.isError == true)
+        #expect(fileSystem.checkedPaths.isEmpty)
+    }
+
+    @Test func `search_photos returns a single text block that decodes to its structured content, including unreadableFolders`()
+        async throws
+    {
+        let fileSystem = ScriptedFileSystem(failures: [
+            "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads")
+        ])
+        let spy = SpySpotlight(result: [
+            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"])
+        ])
+        let client = try await connectedClient(spotlight: spy, fileSystem: fileSystem, home: "/Users/test")
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+        let text = try #require(texts(in: result.content).first)
+        let mirrored = try JSONDecoder().decode(Value.self, from: Data(text.utf8))
+
+        #expect(result.content.count == 1)
+        #expect(result.structuredContent?.objectValue?["unreadableFolders"] != nil)
+        #expect(mirrored == result.structuredContent)
     }
 }
