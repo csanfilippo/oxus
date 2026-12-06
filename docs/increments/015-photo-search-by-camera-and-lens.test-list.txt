@@ -18,7 +18,7 @@
 ## Test List (TDD)
 - [x] Acceptance test: a client searches photos by camera and lens over MCP and receives each matching photo with its path, camera and lens
 - [x] search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated
-- [ ] The search_photos description warns that photos without indexed metadata cannot be found
+- [x] The search_photos description warns that photos without indexed metadata cannot be found
 - [x] A camera matches photos whose make or model contains it, ignoring case
 - [x] Quotes, backslashes and asterisks in the camera are matched literally
 - [ ] A camera matches photos whose make and model joined by a space contain it

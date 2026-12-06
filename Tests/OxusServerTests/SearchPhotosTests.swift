@@ -63,6 +63,16 @@ import Testing
         #expect(cameraProperties["model"]?.objectValue?["type"] == "string")
     }
 
+    @Test func `The search_photos description warns that photos without indexed metadata cannot be found`() async throws {
+        let client = try await connectedClient()
+
+        let (tools, _) = try await client.listTools()
+
+        let searchPhotos = try #require(toolWithName(tools: tools, name: "search_photos"))
+        let description = try #require(searchPhotos.description)
+        #expect(description.contains("without indexed metadata cannot be found"))
+    }
+
     @Test func `A camera matches photos whose make or model contains it, ignoring case`() async throws {
         let spy = SpySpotlight()
         let client = try await connectedClient(spotlight: spy)

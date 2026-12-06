@@ -36,7 +36,7 @@ struct SearchPhotosTool: OxusTool {
 
     let definition: Tool = Tool(
         name: "search_photos",
-        description: nil,
+        description: "Photos without indexed metadata cannot be found.",
         inputSchema: .object([
             "type": "object",
             "properties": .object([
