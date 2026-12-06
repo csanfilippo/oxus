@@ -251,4 +251,26 @@ import Testing
             ]
         )
     }
+
+    @Test func `More matching photos than limit returns limit photos with truncated true`() async throws {
+        let spy = SpySpotlight(result: [
+            SpotlightItem(path: "/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"]),
+            SpotlightItem(path: "/Pictures/DSCF0002.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"]),
+        ])
+        let client = try await connectedClient(spotlight: spy)
+
+        let result = try await client.send(
+            CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4", "limit": 1]))
+        ).value
+
+        #expect(spy.receivedLimit?.value == 1)
+        #expect(
+            result.structuredContent == [
+                "photos": [
+                    ["path": "/Pictures/DSCF0001.RAF", "camera": ["model": "X-T4"]]
+                ],
+                "truncated": true,
+            ]
+        )
+    }
 }
