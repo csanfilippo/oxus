@@ -34,8 +34,8 @@ struct CameraCriterion {
     var query: Query {
         Query(
             anyOf: [
-                Query(attribute: PhotoAttribute.make.rawValue, contains: text.value, modifiers: "c"),
-                Query(attribute: PhotoAttribute.model.rawValue, contains: text.value, modifiers: "c"),
+                Query(attribute: PhotoAttribute.make.rawValue, contains: text.value, comparison: .ignoringCase),
+                Query(attribute: PhotoAttribute.model.rawValue, contains: text.value, comparison: .ignoringCase),
             ] + acrossTheJoin
         )
     }
@@ -45,11 +45,11 @@ struct CameraCriterion {
         let value = text.value
         return value.indices.filter { value[$0] == " " }.map { space in
             Query(
-                Query(attribute: PhotoAttribute.make.rawValue, endsWith: String(value[..<space]), modifiers: "c"),
+                Query(attribute: PhotoAttribute.make.rawValue, endsWith: String(value[..<space]), comparison: .ignoringCase),
                 and: Query(
                     attribute: PhotoAttribute.model.rawValue,
                     startsWith: String(value[value.index(after: space)...]),
-                    modifiers: "c"
+                    comparison: .ignoringCase
                 )
             )
         }

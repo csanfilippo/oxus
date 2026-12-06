@@ -30,6 +30,12 @@ public struct Query: Sendable {
         case blank
     }
 
+    enum Comparison: String {
+        case caseSensitive = ""
+        case ignoringCase = "c"
+        case ignoringCaseAndDiacritics = "cd"
+    }
+
     public let text: String
     private var isConjunction = false
 
@@ -41,20 +47,20 @@ public struct Query: Sendable {
         self.text = text
     }
 
-    init(attribute: String, matches pattern: String, modifiers: String = "") {
-        text = #"\#(attribute) == "\#(pattern)"\#(modifiers)"#
+    init(attribute: String, matches pattern: String, comparison: Comparison = .caseSensitive) {
+        text = #"\#(attribute) == "\#(pattern)"\#(comparison.rawValue)"#
     }
 
-    init(attribute: String, contains text: String, modifiers: String) {
-        self.init(attribute: attribute, matches: "*\(Self.literal(text))*", modifiers: modifiers)
+    init(attribute: String, contains text: String, comparison: Comparison) {
+        self.init(attribute: attribute, matches: "*\(Self.literal(text))*", comparison: comparison)
     }
 
-    init(attribute: String, endsWith text: String, modifiers: String) {
-        self.init(attribute: attribute, matches: "*\(Self.literal(text))", modifiers: modifiers)
+    init(attribute: String, endsWith text: String, comparison: Comparison) {
+        self.init(attribute: attribute, matches: "*\(Self.literal(text))", comparison: comparison)
     }
 
-    init(attribute: String, startsWith text: String, modifiers: String) {
-        self.init(attribute: attribute, matches: "\(Self.literal(text))*", modifiers: modifiers)
+    init(attribute: String, startsWith text: String, comparison: Comparison) {
+        self.init(attribute: attribute, matches: "\(Self.literal(text))*", comparison: comparison)
     }
 
     // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.

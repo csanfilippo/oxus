@@ -32,7 +32,7 @@ struct NameContains {
     }
 
     var query: Query {
-        Query(attribute: "kMDItemDisplayName", contains: text.value, modifiers: "cd")
+        Query(attribute: "kMDItemDisplayName", contains: text.value, comparison: .ignoringCaseAndDiacritics)
     }
 }
 

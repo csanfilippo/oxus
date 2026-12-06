@@ -32,7 +32,7 @@ struct LensCriterion {
     }
 
     var query: Query {
-        Query(attribute: PhotoAttribute.lens.rawValue, contains: text.value, modifiers: "c")
+        Query(attribute: PhotoAttribute.lens.rawValue, contains: text.value, comparison: .ignoringCase)
     }
 }
 
