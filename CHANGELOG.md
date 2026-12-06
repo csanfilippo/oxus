@@ -4,6 +4,8 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
 ### Fixed
 
 - `search_photos` no longer leaves out the photos in `~/Downloads`, `~/Documents` and `~/Desktop` without a word when macOS privacy protection denies them to oxus: it lists each denied folder in `unreadableFolders`, as `spotlight_query` and `search` do. In a client where macOS judges oxus itself, such as Claude Desktop, a photo search now brings up the access prompt, so it no longer returns no photos with no way to grant access.
@@ -54,7 +56,8 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 - A `search` `folder` denied by macOS privacy protection names the Privacy & Security setting to change, and one lacking read permission says so.
 - A `search` whose `folder` contains `~/Downloads`, `~/Documents` or `~/Desktop`, a `search` without a `folder`, and every `spotlight_query` list in `unreadableFolders` those of the three folders macOS privacy protection denies, each with the setting to change, since Spotlight silently leaves out their files.
 
-[Unreleased]: https://github.com/csanfilippo/oxus/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/csanfilippo/oxus/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/csanfilippo/oxus/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/csanfilippo/oxus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/csanfilippo/oxus/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/csanfilippo/oxus/compare/v0.2.1...v0.3.0
