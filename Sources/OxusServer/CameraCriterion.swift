@@ -33,8 +33,8 @@ struct CameraCriterion {
 
     var query: Query {
         Query(
-            Query(attribute: "kMDItemAcquisitionMake", contains: text.value, modifiers: "c"),
-            or: Query(attribute: "kMDItemAcquisitionModel", contains: text.value, modifiers: "c")
+            Query(attribute: PhotoAttribute.make.rawValue, contains: text.value, modifiers: "c"),
+            or: Query(attribute: PhotoAttribute.model.rawValue, contains: text.value, modifiers: "c")
         )
     }
 }

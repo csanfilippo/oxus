@@ -64,7 +64,7 @@ struct SearchPhotosTool: OxusTool {
                 query: criteria.query,
                 limit: limit,
                 folder: nil,
-                attributes: ["kMDItemAcquisitionMake", "kMDItemAcquisitionModel", "kMDItemLensModel"]
+                attributes: PhotoAttribute.allCases.map(\.rawValue)
             )
             return try PhotosResponse(
                 photos: matches.items.asPhotos,
