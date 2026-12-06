@@ -72,9 +72,7 @@ struct SearchTool: OxusTool {
                 truncated: matches.truncated
             ).asResult
         } catch SearchCriteria.Error.noFilters {
-            return Error.noFilters.asResult
-        } catch let failure as any ToolFailure {
-            return failure.asResult
+            throw Error.noFilters
         }
     }
 }

@@ -45,18 +45,14 @@ struct SpotlightQueryTool: OxusTool {
     )
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
-        do {
-            let query = try arguments.required(QueryArgument.self).query
-            let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
-            let unreadableFolders = try folderAccess.unreadableFolders(afterChecking: nil)
-            let matches = try await spotlight.search(query: query, limit: limit, folder: nil)
-            return try PathsResponse(
-                paths: matches.paths,
-                unreadableFolders: unreadableFolders,
-                truncated: matches.truncated
-            ).asResult
-        } catch let failure as any ToolFailure {
-            return failure.asResult
-        }
+        let query = try arguments.required(QueryArgument.self).query
+        let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
+        let unreadableFolders = try folderAccess.unreadableFolders(afterChecking: nil)
+        let matches = try await spotlight.search(query: query, limit: limit, folder: nil)
+        return try PathsResponse(
+            paths: matches.paths,
+            unreadableFolders: unreadableFolders,
+            truncated: matches.truncated
+        ).asResult
     }
 }

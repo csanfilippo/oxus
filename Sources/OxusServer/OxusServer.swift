@@ -52,7 +52,11 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
             throw MCPError.invalidParams("Unknown tool: \(params.name)")
         }
 
-        return try await selectedTool.call(with: params.arguments ?? [:])
+        do {
+            return try await selectedTool.call(with: params.arguments ?? [:])
+        } catch let failure as any ToolFailure {
+            return failure.asResult
+        }
     }
 
     return server
