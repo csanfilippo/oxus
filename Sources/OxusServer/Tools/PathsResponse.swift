@@ -25,7 +25,7 @@
 import Foundation
 import MCP
 
-struct PathsResponse: Codable {
+struct PathsResponse: Codable, ResultConvertible {
     let paths: [String]
     let unreadableFolders: [UnreadableFolder]?
     let truncated: Bool
@@ -70,13 +70,4 @@ struct PathsResponse: Codable {
         ]),
         "required": ["paths", "truncated"],
     ])
-
-    var asResult: CallTool.Result {
-        get throws {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = .withoutEscapingSlashes
-            let text = String(decoding: try encoder.encode(self), as: UTF8.self)
-            return try CallTool.Result(content: [.text(text: text, annotations: nil, _meta: nil)], structuredContent: self, isError: false)
-        }
-    }
 }

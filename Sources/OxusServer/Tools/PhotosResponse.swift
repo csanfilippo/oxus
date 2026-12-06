@@ -25,7 +25,7 @@
 import Foundation
 import MCP
 
-struct PhotosResponse: Codable {
+struct PhotosResponse: Codable, ResultConvertible {
 
     struct Photo: Codable {
 
@@ -92,15 +92,6 @@ struct PhotosResponse: Codable {
         ]),
         "required": ["photos", "truncated"],
     ])
-
-    var asResult: CallTool.Result {
-        get throws {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = .withoutEscapingSlashes
-            let text = String(decoding: try encoder.encode(self), as: UTF8.self)
-            return try CallTool.Result(content: [.text(text: text, annotations: nil, _meta: nil)], structuredContent: self, isError: false)
-        }
-    }
 }
 
 extension Array where Element == SpotlightItem {
