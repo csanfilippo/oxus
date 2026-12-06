@@ -31,11 +31,11 @@ struct PhotosResponse: Codable, ResultConvertible {
 
         struct Camera: Codable {
             let make: String?
-            let model: String
+            let model: String?
 
             init?(make: String?, model: String?) {
 
-                guard let model else {
+                guard make != nil || model != nil else {
                     return nil
                 }
 

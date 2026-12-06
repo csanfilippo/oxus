@@ -230,4 +230,25 @@ import Testing
             ]
         )
     }
+
+    @Test func `A photo with only a make keeps it in its camera`() async throws {
+        let spy = SpySpotlight(result: [
+            SpotlightItem(path: "/Pictures/DSCF0003.JPG", attributes: ["kMDItemAcquisitionMake": "FUJIFILM"])
+        ])
+        let client = try await connectedClient(spotlight: spy)
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "fujifilm"]))).value
+
+        #expect(
+            result.structuredContent == [
+                "photos": [
+                    [
+                        "path": "/Pictures/DSCF0003.JPG",
+                        "camera": ["make": "FUJIFILM"],
+                    ]
+                ],
+                "truncated": false,
+            ]
+        )
+    }
 }
