@@ -4,6 +4,8 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
 ### Added
 
 - `search_photos` finds photos by the camera and the lens that took them, for any brand, without Spotlight query syntax. `camera` matches the make, the model, or both joined by a space (`fujifilm x-t4`), and `lens` the lens model, ignoring case; given both, a photo must match both. Each photo comes with its path, its camera's make and model, and its lens, leaving out what Spotlight does not have. Photos whose metadata Spotlight has not indexed, such as cloud placeholders never downloaded, cannot be found.
@@ -48,7 +50,8 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 - A `search` `folder` denied by macOS privacy protection names the Privacy & Security setting to change, and one lacking read permission says so.
 - A `search` whose `folder` contains `~/Downloads`, `~/Documents` or `~/Desktop`, a `search` without a `folder`, and every `spotlight_query` list in `unreadableFolders` those of the three folders macOS privacy protection denies, each with the setting to change, since Spotlight silently leaves out their files.
 
-[Unreleased]: https://github.com/csanfilippo/oxus/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/csanfilippo/oxus/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/csanfilippo/oxus/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/csanfilippo/oxus/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/csanfilippo/oxus/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/csanfilippo/oxus/compare/v0.2.0...v0.2.1
