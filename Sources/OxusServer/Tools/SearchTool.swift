@@ -25,21 +25,11 @@
 import MCP
 
 struct SearchTool: OxusTool {
-    let definition: Tool = Tool(
+    let definition: Tool = .readOnly(
         name: "search",
         description:
             "Finds files by name, kind, folder, or any combination of them, without Spotlight query syntax. At least one of \(NameContainsArgument.name), \(KindArgument.name) or \(FolderArgument.name) is required; when several are given, a file must match all of them. Name matching ignores case and diacritics. A folder search includes its subfolders; \(FolderArgument.name) must be \(FolderArgument.acceptedForms). Only files Spotlight has indexed can be found. Returns at most \(Limit.maximum) paths.",
-        inputSchema: .object([
-            "type": "object",
-            "properties": .object([
-                NameContainsArgument.name: NameContainsArgument.schema,
-                LimitArgument.name: LimitArgument.schema,
-                KindArgument.name: KindArgument.schema,
-                FolderArgument.name: FolderArgument.schema,
-            ]),
-            "required": [],
-        ]),
-        annotations: Tool.Annotations(readOnlyHint: true, openWorldHint: false),
+        arguments: [NameContainsArgument.self, LimitArgument.self, KindArgument.self, FolderArgument.self],
         outputSchema: PathsResponse.schema
     )
 

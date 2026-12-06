@@ -28,19 +28,12 @@ struct SpotlightQueryTool: OxusTool {
     let spotlight: any Spotlight
     let folderAccess: FolderAccess
 
-    let definition: Tool = Tool(
+    let definition: Tool = .readOnly(
         name: "spotlight_query",
         description:
             "Runs a raw Spotlight query and returns the paths of matching files. The query uses Spotlight query syntax (https://developer.apple.com/library/archive/documentation/Carbon/Conceptual/SpotlightQuery/Concepts/QueryFormat.html), e.g. kMDItemFSName == \"*.pdf\"c finds files whose name ends in .pdf, ignoring case. Returns at most \(Limit.maximum) paths.",
-        inputSchema: .object([
-            "type": "object",
-            "properties": .object([
-                QueryArgument.name: QueryArgument.schema,
-                LimitArgument.name: LimitArgument.schema,
-            ]),
-            "required": [.string(QueryArgument.name)],
-        ]),
-        annotations: Tool.Annotations(readOnlyHint: true, openWorldHint: false),
+        arguments: [QueryArgument.self, LimitArgument.self],
+        required: [QueryArgument.self],
         outputSchema: PathsResponse.schema
     )
 

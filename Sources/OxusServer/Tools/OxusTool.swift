@@ -28,3 +28,25 @@ protocol OxusTool: Sendable {
     var definition: Tool { get }
     func call(with arguments: [String: Value]) async throws -> CallTool.Result
 }
+
+extension Tool {
+    static func readOnly(
+        name: String,
+        description: String,
+        arguments: [any ToolArgument.Type],
+        required: [any ToolArgument.Type] = [],
+        outputSchema: Value
+    ) -> Tool {
+        Tool(
+            name: name,
+            description: description,
+            inputSchema: .object([
+                "type": "object",
+                "properties": .object(Dictionary(uniqueKeysWithValues: arguments.map { ($0.name, $0.schema) })),
+                "required": .array(required.map { .string($0.name) }),
+            ]),
+            annotations: Annotations(readOnlyHint: true, openWorldHint: false),
+            outputSchema: outputSchema
+        )
+    }
+}
