@@ -4,6 +4,10 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- `search_photos` finds photos by the camera and the lens that took them, for any brand, without Spotlight query syntax. `camera` matches the make, the model, or both joined by a space (`fujifilm x-t4`), and `lens` the lens model, ignoring case; given both, a photo must match both. Each photo comes with its path, its camera's make and model, and its lens, leaving out what Spotlight does not have. Photos whose metadata Spotlight has not indexed, such as cloud placeholders never downloaded, cannot be found.
+
 ## [0.4.0] - 2026-11-06
 
 ### Changed

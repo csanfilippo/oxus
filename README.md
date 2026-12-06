@@ -122,6 +122,20 @@ A `folder` that cannot be searched returns an error result naming the expanded p
 | lacks read permission | asks to grant your user read permission on it |
 | cannot be read for another reason | gives the reason macOS reports, e.g. `Input/output error` |
 
+### `search_photos`
+
+Finds photos by the camera and the lens that took them, for any brand, without Spotlight query syntax. At least one of `camera` and `lens` is required; when both are given, a photo must match both.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `camera` | string | no | Text the camera's make, model, or make and model joined by a space must contain, ignoring case: `fujifilm`, `x-t4` and `fujifilm x-t4` all match a FUJIFILM X-T4 |
+| `lens` | string | no | Text the lens model must contain, ignoring case, e.g. `xf16-80` for `XF16-80mmF4 R OIS WR` |
+| `limit` | integer | no | Maximum number of photos, default 25, capped at 100 |
+
+The result is `{"photos": [...], "truncated": false}`, as structured content and as JSON in a single text block. Each photo is `{"path": ..., "camera": {"make": ..., "model": ...}, "lens": ...}`, leaving out any value Spotlight does not have, such as the lens of many phone shots, e.g. `{"photos":[{"path":"/Users/me/Pictures/DSCF0001.RAF","camera":{"make":"FUJIFILM","model":"X-T4"},"lens":"XF16-80mmF4 R OIS WR"}],"truncated":false}`. Each file is its own photo, so a RAW+JPEG pair returns two.
+
+Only photos whose metadata Spotlight has indexed can be found: a cloud placeholder that was never downloaded, for example, has none. `search_photos` does not report the Downloads, Documents and Desktop folders macOS privacy protection hides from Spotlight: without access to them, their photos are missing with no `unreadableFolders`.
+
 ## Troubleshooting
 
 ### Files in Downloads, Documents or Desktop are missing

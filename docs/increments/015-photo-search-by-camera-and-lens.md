@@ -1,6 +1,6 @@
 # Increment 15 — Photo search by camera and lens
 
-**Status:** In progress (started 2026-12-04).
+**Status:** Done (2026-12-06), not yet released.
 
 ## Goal
 
@@ -16,7 +16,7 @@ Find photos by the camera and the lens that took them, for any brand, so a reque
 - A successful result is `{"photos": [...], "truncated": ...}` in structured content and in one JSON text block. Each photo is `{"path", "camera": {"make", "model"}, "lens"}`; a value Spotlight does not have is left out (e.g. `lens` on an iPhone shot).
 - Each matching file is its own photo: a RAW+JPEG pair returns two photos.
 - Same conventions as `search`: `limit` (default 25, maximum 100, same errors), `truncated`, at least one criterion required, and a blank or non-string criterion is an error result.
-- The tool description warns that photos whose metadata Spotlight has not indexed, such as cloud placeholders that were never downloaded, cannot be found.
+- The tool description says what the tool does, as `search`'s does: it finds photos by camera and lens, `camera` matches make, model, or both joined, `lens` matches the lens model, both ignoring case; at least one is required and both must match when given; it returns at most 100 photos. It also warns that photos whose metadata Spotlight has not indexed, such as cloud placeholders that were never downloaded, cannot be found.
 - `search` and `spotlight_query` are unchanged.
 
 ## Out of scope
@@ -53,6 +53,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **`search` takes the attribute names to fetch** (2026-12-06): `search(query:limit:folder:attributes:)`, so the adapter knows no photo attribute and `search` and `spotlight_query` ask for none.
 - **The adapter test is generic, on `Finder.app`** (2026-12-06): no always-indexed system file carries camera data, so `MacOSAdaptersTests` checks that real Spotlight returns the attributes asked for and leaves out one an item lacks; the photo mapping is covered by `OxusServerTests` and the acceptance test.
 - **The description warns about missing metadata** (2026-12-04), as `search` does for unindexed folders, rather than counting what was missed.
+- **The description says what the tool does** (2026-12-06), as `search`'s does: client models choose a tool by its description, and a description with only the warning gives them no reason to pick `search_photos`.
 - **RAW+JPEG pairs stay two photos** (2026-12-04).
 
 ## Open decisions
