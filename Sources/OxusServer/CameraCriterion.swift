@@ -51,7 +51,7 @@ struct CameraCriterion {
                     startsWith: String(value[value.index(after: space)...]),
                     modifiers: "c"
                 )
-            ).parenthesized
+            )
         }
     }
 }

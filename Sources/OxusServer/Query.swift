@@ -31,6 +31,7 @@ public struct Query: Sendable {
     }
 
     public let text: String
+    private var isConjunction = false
 
     public init(_ text: String) throws(Error) {
         guard !text.isBlank else {
@@ -66,18 +67,13 @@ public struct Query: Sendable {
 
     init(_ left: Query, and right: Query) {
         text = "\(left.text) && \(right.text)"
+        isConjunction = true
     }
 
+    // A conjunction among alternatives is bracketed, so the grouping never rests on Spotlight's operator precedence.
     init(anyOf queries: [Query]) {
-        text = "(\(queries.map(\.text).joined(separator: " || ")))"
-    }
-
-    private init(parenthesizing query: Query) {
-        text = "(\(query.text))"
-    }
-
-    var parenthesized: Query {
-        Query(parenthesizing: self)
+        let alternatives = queries.map { $0.isConjunction ? "(\($0.text))" : $0.text }
+        text = "(\(alternatives.joined(separator: " || ")))"
     }
 
     static let everyFile = Query(attribute: "kMDItemDisplayName", matches: "*")
