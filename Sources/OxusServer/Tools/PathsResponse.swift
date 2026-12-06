@@ -25,7 +25,7 @@
 import Foundation
 import MCP
 
-struct OxusResponse: Codable {
+struct PathsResponse: Codable {
     let paths: [String]
     let unreadableFolders: [UnreadableFolder]?
     let truncated: Bool

@@ -40,7 +40,7 @@ struct SearchTool: OxusTool {
             "required": [],
         ]),
         annotations: Tool.Annotations(readOnlyHint: true, openWorldHint: false),
-        outputSchema: OxusResponse.schema
+        outputSchema: PathsResponse.schema
     )
 
     enum Error: ToolFailure {
@@ -66,7 +66,7 @@ struct SearchTool: OxusTool {
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
             let unreadableFolders = try folderAccess.unreadableFolders(afterChecking: criteria.folder)
             let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: criteria.folder)
-            return try OxusResponse(
+            return try PathsResponse(
                 paths: matches.paths,
                 unreadableFolders: unreadableFolders,
                 truncated: matches.truncated
