@@ -32,6 +32,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Brand-specific settings are not indexed:** Fujifilm's film simulation, dynamic range and grain live in the maker notes, which Spotlight does not expose.
 - **Lens implies camera:** no indexed image has a lens model without a camera model.
 - **Spotlight cannot match make and model joined** (checked on 2026-12-04): its query syntax has no concatenation (`kMDItemAcquisitionMake + " " + kMDItemAcquisitionModel == ...` fails to parse), no single attribute holds both (`kMDItemCreator` is `Digital Camera X-T4 Ver2.00`), and `* == "*fujifilm x-t4*"c` over every attribute finds nothing. Splitting the text on spaces and requiring each word in make or model finds all 1,360 X-T4 shots for `fujifilm x-t4`, and the 30 iPhone X shots for `apple iphone x`, but it also matches the words in any order (`x-t4 fujifilm`).
+- **Spotlight can match make and model at the join** (checked on 2026-12-06, when 1,098 shots had model `X-T4`): `kMDItemAcquisitionMake == "*fujifilm"c && kMDItemAcquisitionModel == "x-t4*"c` finds all 1,098, `"*ujifilm"` with `"x-t*"` also finds all 1,098, and `"*apple"` with `"iphone x*"` finds the 30 iPhone X shots, while the wrong space (`"*fujifilm x"` with `"t4*"`) and the reversed order (`"*x-t4"` with `"fujifilm*"`) find none. The make is stored as `FUJIFILM`, with no trailing padding, so the make can be matched by how it ends.
 - **Some models repeat the make:** `Canon`/`Canon EOS 1100D`, `HP`/`HP Scanjet G3010`, so `canon eos 1100d` matches the model alone, while `FUJIFILM`/`X-T4`, `Apple`/`iPhone X` and `samsung`/`SM-G998B` need the joined form.
 - **Phones may have no lens model:** the iPhone 12 mini shots have make `Apple` and a model, but no `kMDItemLensModel`.
 
@@ -43,6 +44,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Name `search_photos`** (2026-12-04): verb first, like `search`.
 - **Contains, ignoring case** (2026-12-04), as `name_contains`: models cannot know the stored strings verbatim.
 - **One `camera` argument over make and model, joined form included** (2026-12-04): users say "Fujifilm X-T4", which neither attribute holds alone.
+- **`camera` matches the joined form at the join** (2026-12-06): `camera` matches when the make contains it, or the model contains it, or, for some space in it, the text before that space ends the make and the text after it starts the model. Each space adds one clause, joined with OR: `fujifilm x-t4` adds make ending in `fujifilm` and model starting with `x-t4`. This is exactly "make and model joined by a space contain it": text found in `make + " " + model` sits in the make, in the model, or across the space. A split at a space inside the make or the model matches nothing, so makes and models with spaces of their own are no problem. The reasoning holds for any attributes joined by a separator, but `camera` is the only criterion that joins attributes, so the rule stays in `camera` until a second one does. Rejected: splitting the text into words, which matches words in any order and far apart (see Design); filtering the joined form in `OxusServer` after the query, which breaks `limit` and `truncated`; dropping the joined form, which reverses the decision above. Cost: one clause for each space, and two spaces between make and model match nothing, as literal matching implies.
 - **Photo means image with camera data, not RAW only** (2026-12-04): RAW only would add a clause and drop 1,102 of the 1,360 X-T4 shots, which are JPEGs, and every phone shot. The definition becomes explicit in increment 16, where a date alone would also match screenshots.
 - **No shared filters in this slice** (2026-12-04): `folder` and `name_contains` would widen the scope; they are another increment, and `unreadableFolders` comes with `folder`.
 - **Nested `camera` object** (2026-12-04), grouping what the `camera` argument matches; absent values are left out, as `unreadableFolders` is.
@@ -55,7 +57,7 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 
 ## Open decisions
 
-- **How `camera` matches the joined form,** given that Spotlight cannot match make and model joined.
+None.
 
 ## Test list
 
@@ -65,7 +67,6 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 
 - **A photo without indexed metadata is indistinguishable from a non-match.** Of 4,576 indexed RAF files only 258 carry EXIF: about 4,000 are OneDrive placeholders (`compressed,dataless`), so the importer never read their content, and 281 local files on an external volume also lack it, for an unknown reason. 22,748 camera RAW files are indexed in all.
 - **No always-indexed system file carries camera data:** nothing under `/System`, `/Library` or `/Applications` has a make, model or lens indexed (checked on 2026-12-04), so adapter and acceptance tests cannot rely on a system photo as they rely on `Finder.app`. Folders such as `/private/tmp` are not indexed (increment 5), so a photo written there at test time is not found either.
-- **The joined form spans two attributes:** `fujifilm x-t4` is not contained in make or model alone, and Spotlight cannot match them joined (see Design).
 - **Make and model text is not standardised:** each manufacturer writes its own strings (`FUJIFILM`/`X-T4`, `Canon EOS 1100D`, `SM-G998B`).
 - **Protected folders drop photos silently:** without access to `~/Downloads`, `~/Documents` or `~/Desktop`, their photos are missing with no `unreadableFolders` until a later increment adds it.
 - **`kMDItemAperture` is not the f-number:** it holds the APEX value (8.6 for f/20).
