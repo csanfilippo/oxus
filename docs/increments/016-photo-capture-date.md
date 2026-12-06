@@ -18,6 +18,7 @@ Exposure settings (increment 17), focal length (increment 18), numeric ranges (i
 
 - Which attribute holds the capture date: the EXIF date or a file date.
 - How a day and a period are expressed.
+- What a photo without camera data looks like once a date alone can match one, such as a screenshot: left out of the results by an explicit "image with camera data" clause, or returned without `camera` (see increment 15, "No 'unknown' camera").
 
 ## Risks
 

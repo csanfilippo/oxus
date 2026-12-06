@@ -26,6 +26,7 @@
 - [x] A camera and a lens match only photos that satisfy both
 - [x] A photo carries its path, its camera's make and model, and its lens
 - [x] A value Spotlight does not have is left out of the photo
+- [ ] A photo with only a make keeps it in its camera
 - [x] A search with neither camera nor lens is rejected as an error result
 - [x] A blank or non-string camera or lens is rejected as an error result
 - [ ] More matching photos than limit returns limit photos with truncated true
