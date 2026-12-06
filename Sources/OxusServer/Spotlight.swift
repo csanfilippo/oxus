@@ -61,15 +61,12 @@ public struct SpotlightMatches: Sendable {
 }
 
 public protocol Spotlight: Sendable {
-    func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches
     func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
         -> SpotlightMatches
 }
 
 extension Spotlight {
-    public func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
-        -> SpotlightMatches
-    {
-        try await search(query: query, limit: limit, folder: folder)
+    public func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+        try await search(query: query, limit: limit, folder: folder, attributes: [])
     }
 }

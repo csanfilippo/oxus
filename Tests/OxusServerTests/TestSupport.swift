@@ -26,13 +26,17 @@ import MCP
 import OxusServer
 
 final class MalformedQuerySpotlight: Sendable, Spotlight {
-    func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+    func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+        -> SpotlightMatches
+    {
         throw SpotlightError.malformedQuery(query: query.text)
     }
 }
 
 final class FailingExecutionSpotlight: Sendable, Spotlight {
-    func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+    func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+        -> SpotlightMatches
+    {
         throw SpotlightError.executionFailed(query: query.text)
     }
 }
@@ -45,7 +49,9 @@ final class SpySpotlight: Spotlight, @unchecked Sendable {
     private let result: [SpotlightItem]
     init(result: [String] = []) { self.result = result.map { SpotlightItem(path: $0, attributes: [:]) } }
     init(result: [SpotlightItem]) { self.result = result }
-    func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+    func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+        -> SpotlightMatches
+    {
         receivedQuery = query
         receivedLimit = limit
         receivedFolder = folder
@@ -122,7 +128,9 @@ final class CheckedPathsRecordingSpotlight: Spotlight, @unchecked Sendable {
     private let fileSystem: ScriptedFileSystem
     init(fileSystem: ScriptedFileSystem) { self.fileSystem = fileSystem }
 
-    func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+    func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+        -> SpotlightMatches
+    {
         checkedPathsWhenSearched = fileSystem.checkedPaths
         return SpotlightMatches(items: [], truncated: false)
     }

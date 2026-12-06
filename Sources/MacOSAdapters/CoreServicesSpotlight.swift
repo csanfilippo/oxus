@@ -33,10 +33,6 @@ import OxusServer
 }
 
 public struct CoreServicesSpotlight: Spotlight {
-    public func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
-        try await search(query: query, limit: limit, folder: folder, attributes: [])
-    }
-
     @SpotlightQueries
     public func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
         -> SpotlightMatches
