@@ -73,6 +73,26 @@ import Testing
         #expect(description.contains("without indexed metadata cannot be found"))
     }
 
+    @Test
+    func
+        `The search_photos description says it finds photos by camera and lens, what each matches ignoring case, that at least one is required and both must match, and that it returns at most 100 photos`()
+        async throws
+    {
+        let client = try await connectedClient()
+
+        let (tools, _) = try await client.listTools()
+
+        let searchPhotos = try #require(toolWithName(tools: tools, name: "search_photos"))
+        let description = try #require(searchPhotos.description)
+        #expect(description.contains("Finds photos by the camera and the lens that took them"))
+        #expect(description.contains("camera matches the make, the model, or both joined by a space"))
+        #expect(description.contains("lens matches the lens model"))
+        #expect(description.contains("ignoring case"))
+        #expect(description.contains("At least one of camera or lens is required"))
+        #expect(description.contains("when both are given, a photo must match both"))
+        #expect(description.contains("Returns at most 100 photos"))
+    }
+
     @Test func `A camera matches photos whose make or model contains it, ignoring case`() async throws {
         let spy = SpySpotlight()
         let client = try await connectedClient(spotlight: spy)

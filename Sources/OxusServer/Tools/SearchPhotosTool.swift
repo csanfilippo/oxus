@@ -36,7 +36,8 @@ struct SearchPhotosTool: OxusTool {
 
     let definition: Tool = Tool(
         name: "search_photos",
-        description: "Photos without indexed metadata cannot be found.",
+        description:
+            "Finds photos by the camera and the lens that took them, without Spotlight query syntax. \(CameraArgument.name) matches the make, the model, or both joined by a space, and \(LensArgument.name) matches the lens model, ignoring case. At least one of \(CameraArgument.name) or \(LensArgument.name) is required; when both are given, a photo must match both. Photos without indexed metadata cannot be found, such as cloud placeholders that were never downloaded. Returns at most \(Limit.maximum) photos.",
         inputSchema: .object([
             "type": "object",
             "properties": .object([

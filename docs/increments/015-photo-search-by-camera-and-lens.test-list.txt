@@ -12,13 +12,14 @@
 - Each matching file is its own photo: a RAW+JPEG pair returns two photos
 - Neither criterion, a blank criterion or a non-string criterion: result with isError, as in `search`
 - `limit`: default 25, maximum 100, same errors as `search`; `truncated` true only when matches exceed `limit`
-- Description warns that photos without indexed metadata cannot be found
+- Description: says it finds photos by camera and lens, what `camera` and `lens` match, ignoring case, that at least one is required and both must match when given, and that it returns at most 100 photos; warns that photos without indexed metadata cannot be found
 - No `folder`, `name_contains` or `unreadableFolders` in this slice
 
 ## Test List (TDD)
 - [x] Acceptance test: a client searches photos by camera and lens over MCP and receives each matching photo with its path, camera and lens
 - [x] search_photos advertises optional camera, lens and limit, and an output schema of photos and truncated
 - [x] The search_photos description warns that photos without indexed metadata cannot be found
+- [x] The search_photos description says it finds photos by camera and lens, what each matches ignoring case, that at least one is required and both must match, and that it returns at most 100 photos
 - [x] A camera matches photos whose make or model contains it, ignoring case
 - [x] Quotes, backslashes and asterisks in the camera are matched literally
 - [x] A camera matches photos whose make and model joined by a space contain it
