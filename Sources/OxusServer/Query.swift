@@ -44,22 +44,40 @@ public struct Query: Sendable {
         text = #"\#(attribute) == "\#(pattern)"\#(modifiers)"#
     }
 
-    // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.
     init(attribute: String, contains text: String, modifiers: String) {
-        let literalText =
-            text
+        self.init(attribute: attribute, matches: "*\(Self.literal(text))*", modifiers: modifiers)
+    }
+
+    init(attribute: String, endsWith text: String, modifiers: String) {
+        self.init(attribute: attribute, matches: "*\(Self.literal(text))", modifiers: modifiers)
+    }
+
+    init(attribute: String, startsWith text: String, modifiers: String) {
+        self.init(attribute: attribute, matches: "\(Self.literal(text))*", modifiers: modifiers)
+    }
+
+    // Backslashes must be escaped first, or the backslashes added for quotes and asterisks would be doubled.
+    private static func literal(_ text: String) -> String {
+        text
             .replacingOccurrences(of: #"\"#, with: #"\\"#)
             .replacingOccurrences(of: #"""#, with: #"\""#)
             .replacingOccurrences(of: "*", with: #"\*"#)
-        self.init(attribute: attribute, matches: "*\(literalText)*", modifiers: modifiers)
     }
 
-    private init(_ left: Query, and right: Query) {
+    init(_ left: Query, and right: Query) {
         text = "\(left.text) && \(right.text)"
     }
 
-    init(_ left: Query, or right: Query) {
-        text = "(\(left.text) || \(right.text))"
+    init(anyOf queries: [Query]) {
+        text = "(\(queries.map(\.text).joined(separator: " || ")))"
+    }
+
+    private init(parenthesizing query: Query) {
+        text = "(\(query.text))"
+    }
+
+    var parenthesized: Query {
+        Query(parenthesizing: self)
     }
 
     static let everyFile = Query(attribute: "kMDItemDisplayName", matches: "*")

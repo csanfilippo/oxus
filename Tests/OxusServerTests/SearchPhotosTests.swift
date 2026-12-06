@@ -84,15 +84,30 @@ import Testing
         )
     }
 
+    @Test func `A camera matches photos whose make and model joined by a space contain it`() async throws {
+        let spy = SpySpotlight()
+        let client = try await connectedClient(spotlight: spy)
+
+        _ = try await client.callTool(name: "search_photos", arguments: ["camera": "apple iphone x"])
+
+        #expect(
+            spy.receivedQuery?.text
+                == #"(kMDItemAcquisitionMake == "*apple iphone x*"c || kMDItemAcquisitionModel == "*apple iphone x*"c || (kMDItemAcquisitionMake == "*apple"c && kMDItemAcquisitionModel == "iphone x*"c) || (kMDItemAcquisitionMake == "*apple iphone"c && kMDItemAcquisitionModel == "x*"c))"#
+        )
+    }
+
     @Test(arguments: [
-        (#"say "hi""#, #"say \"hi\""#),
-        (#"C:\temp"#, #"C:\\temp"#),
-        ("*.txt", #"\*.txt"#),
-        (#"\""#, #"\\\""#),
+        (
+            #"say "hi""#, #"say \"hi\""#,
+            #" || (kMDItemAcquisitionMake == "*say"c && kMDItemAcquisitionModel == "\"hi\"*"c)"#
+        ),
+        (#"C:\temp"#, #"C:\\temp"#, ""),
+        ("*.txt", #"\*.txt"#, ""),
+        (#"\""#, #"\\\""#, ""),
     ])
-    func `Quotes, backslashes and asterisks in the camera are matched literally`(camera: String, escapedCamera: String)
-        async throws
-    {
+    func `Quotes, backslashes and asterisks in the camera are matched literally`(
+        camera: String, escapedCamera: String, joinClauses: String
+    ) async throws {
         let spy = SpySpotlight()
         let client = try await connectedClient(spotlight: spy)
 
@@ -100,7 +115,7 @@ import Testing
 
         #expect(
             spy.receivedQuery?.text
-                == #"(kMDItemAcquisitionMake == "*\#(escapedCamera)*"c || kMDItemAcquisitionModel == "*\#(escapedCamera)*"c)"#
+                == #"(kMDItemAcquisitionMake == "*\#(escapedCamera)*"c || kMDItemAcquisitionModel == "*\#(escapedCamera)*"c\#(joinClauses))"#
         )
     }
     @Test(arguments: [
