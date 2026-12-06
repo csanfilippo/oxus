@@ -50,7 +50,7 @@ struct SearchPhotosTool: OxusTool {
             let lens = try arguments.optional(LensArgument.self)?.lens
 
             let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
-            let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
+            let limit = try LimitArgument.limit(in: arguments)
 
             let matches = try await spotlight.search(
                 query: criteria.query,

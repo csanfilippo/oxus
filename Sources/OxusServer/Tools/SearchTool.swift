@@ -53,7 +53,7 @@ struct SearchTool: OxusTool {
                 kind: arguments.optional(KindArgument.self)?.kind,
                 folder: folder
             )
-            let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
+            let limit = try LimitArgument.limit(in: arguments)
             if let folder = criteria.folder {
                 try folderAccess.checkSearchable(folder)
             }

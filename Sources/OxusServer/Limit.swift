@@ -31,7 +31,7 @@ public struct Limit: Sendable {
 
     static let minimum = 1
     static let maximum = 100
-    static let `default` = Limit(value: 25)
+    fileprivate static let `default` = Limit(value: 25)
 
     public let value: Int
 
@@ -72,6 +72,10 @@ struct LimitArgument: ToolArgument {
     }
 
     let limit: Limit
+
+    static func limit(in arguments: [String: Value]) throws -> Limit {
+        try arguments.optional(Self.self)?.limit ?? .default
+    }
 
     init(_ argument: Value) throws(Error) {
         guard let intValue = argument.intValue else {
