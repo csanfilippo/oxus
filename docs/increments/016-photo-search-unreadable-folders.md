@@ -10,7 +10,9 @@ Found on 2026-12-06 with 0.5.0. `camera: "fujifilm x-t4"` returned 100 photos wi
 
 ## Contract
 
-To be settled in its interview.
+- `search_photos`, which has no `folder`, counts as a scope containing `~/Downloads`, `~/Documents` and `~/Desktop`, as an unscoped `search` and `spotlight_query` do (increment 9), and carries increment 8's `unreadableFolders` for each one macOS privacy protection denies.
+- The three folders are probed after the arguments are accepted and before Spotlight runs the query. A rejected argument returns its error and probes nothing.
+- The result gains an optional `unreadableFolders` next to `photos` and `truncated`, with the entry shape, order and absence rule of increment 8. The output schema describes it; the tool description is unchanged.
 
 ## Out of scope
 
@@ -18,7 +20,20 @@ To be settled in its interview.
 
 ## Open decisions
 
-- How the release describes the change: a fix of the silent result, a new result field, or both. The version follows `docs/releasing.md`.
+None.
+
+## Decisions
+
+- **All three folders on every call** (2026-12-06): `search_photos` searches the whole index, so it probes as an unscoped `search` does. Reporting only folders holding matches was rejected: a denied folder's photos never come back, so it would never be reported.
+- **Same output as `spotlight_query` and `search`** (2026-12-06): an optional `unreadableFolders`, left out when nothing is denied, rather than an always-present array.
+- **Description unchanged** (2026-12-06): as for `spotlight_query` and `search`, the output schema explains `unreadableFolders`.
+- **Probe order as increment 9** (2026-12-06): after argument checks, before the Spotlight query, so an invalid call never prompts.
+- **Changelog: Fixed** (2026-12-06): one entry for the silent empty result and the missing prompt. The new result field makes the release 0.6.0 under `docs/releasing.md`.
+- **Manual check in Claude Desktop** (2026-12-06): after `tccutil reset` for oxus, the X-T4 search must prompt, list a denied folder, and return the folder's photos once allowed.
+
+## Test list
+
+[`016-photo-search-unreadable-folders.test-list.txt`](016-photo-search-unreadable-folders.test-list.txt)
 
 ## Risks
 

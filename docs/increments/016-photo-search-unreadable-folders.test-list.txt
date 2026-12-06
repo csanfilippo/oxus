@@ -1,0 +1,26 @@
+# Increment 16: unreadable protected folders in photo search - Test List
+
+## Specifications
+- Tool: `search_photos`, which has no `folder`, counts as a scope containing ~/Downloads, ~/Documents and ~/Desktop, as an unscoped `search` and `spotlight_query` do (increment 9), and carries `unreadableFolders` for each one denied by macOS privacy protection (TCC)
+- Probe: all three protected folders are probed after the arguments are accepted and before the Spotlight query runs; a rejected argument returns its error and probes nothing, so it never brings up the access prompt
+- Prompt: in a client where macOS judges oxus itself, such as Claude Desktop, the probe brings up the access prompt on the first call that reaches a protected folder
+- Only a TCC denial adds an entry; a missing protected folder, a file-permission denial or any other read failure adds none
+- Entry, order and output: as in increment 8, {"path": <expanded path>, "fix": <increment 7's TCC fix>}, ordered Downloads, Documents, Desktop, next to `photos` and `truncated` in structured content and in the JSON text block; no denied folder means no `unreadableFolders` key
+- Error results are unchanged: a query Spotlight rejects returns its error with no structured content, even when a protected folder was found denied
+- Output schema: gains `unreadableFolders`, not required, each entry with `path` and `fix`; its wording says the folders' photos are missing from `photos`
+- Description: unchanged; the output schema explains `unreadableFolders`
+- `search` and `spotlight_query`: unchanged
+- Release: a Fixed entry in the changelog; README's `search_photos` section says denied protected folders are listed in `unreadableFolders`
+- Tests cannot make TCC deny a folder: server tests use a fake file system, and the real denial and prompt are checked by hand in Claude Desktop
+
+## Test List (TDD)
+- [ ] Acceptance test: a client searches photos with a temporary home whose protected folders are readable and receives no unreadableFolders
+- [ ] search_photos advertises unreadableFolders in its output schema, not required, each entry with path and fix
+- [ ] search_photos with ~/Downloads denied by privacy protection returns the photos Spotlight finds and one unreadableFolders entry with the Downloads path and the Files and Folders › Downloads fix
+- [ ] search_photos with all three protected folders denied returns three entries in Downloads, Documents, Desktop order, each naming its own setting
+- [ ] search_photos with all three protected folders readable returns no unreadableFolders key
+- [ ] For search_photos, a protected folder that is missing, lacks read permission or fails with another reason adds no entry
+- [ ] search_photos probes the protected folders before Spotlight runs the query
+- [ ] A search_photos call with a rejected argument returns its error and probes no protected folder
+- [ ] search_photos returns a single text block that decodes to its structured content, including unreadableFolders
+- [ ] Manual: after resetting oxus's folder access, Claude Desktop's search_photos for the X-T4 brings up the access prompt; denied, the result lists the folder in unreadableFolders; allowed, the folder's photos come back; results recorded in the increment doc
