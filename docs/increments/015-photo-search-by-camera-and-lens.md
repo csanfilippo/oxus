@@ -21,7 +21,7 @@ Find photos by the camera and the lens that took them, for any brand, so a reque
 
 ## Out of scope
 
-Capture date (increment 17), exposure settings (increment 18), focal length (increment 19), numeric ranges (increment 20). `unreadableFolders` for unreadable protected folders: increment 16. `folder` and `name_contains`: a later increment. Location (GPS), star ratings, merging RAW+JPEG pairs, counting photos without indexed metadata.
+Capture date (increment 17), exposure settings (increment 18), focal length (increment 19), numeric ranges (increment 20), location (increment 21). `unreadableFolders` for unreadable protected folders: increment 16. `folder` and `name_contains`: a later increment. Star ratings, merging RAW+JPEG pairs, counting photos without indexed metadata.
 
 ## Design
 
