@@ -1,4 +1,4 @@
-# Increment 16 — Photo search by capture date
+# Increment 17 — Photo search by capture date
 
 **Status:** Planned
 
@@ -12,7 +12,7 @@ To be settled in its interview.
 
 ## Out of scope
 
-Exposure settings (increment 17), focal length (increment 18), numeric ranges (increment 19).
+Exposure settings (increment 18), focal length (increment 19), numeric ranges (increment 20).
 
 ## Open decisions
 
@@ -22,4 +22,4 @@ Exposure settings (increment 17), focal length (increment 18), numeric ranges (i
 
 ## Risks
 
-- A period is a range: the range shape chosen here should fit the numeric ranges of increment 19.
+- A period is a range: the range shape chosen here should fit the numeric ranges of increment 20.

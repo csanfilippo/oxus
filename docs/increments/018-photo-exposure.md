@@ -1,4 +1,4 @@
-# Increment 17 — Photo search by exposure settings
+# Increment 18 — Photo search by exposure settings
 
 **Status:** Planned
 
@@ -8,11 +8,11 @@ Find photos by f-number, shutter speed and ISO, so a request like "shots at f/1.
 
 ## Contract
 
-To be settled in its interview. Exact values first; ranges are increment 19 (decided 2026-12-04).
+To be settled in its interview. Exact values first; ranges are increment 20 (decided 2026-12-04).
 
 ## Out of scope
 
-Focal length (increment 18), numeric ranges (increment 19), exposure program, metering mode, white balance and flash.
+Focal length (increment 19), numeric ranges (increment 20), exposure program, metering mode, white balance and flash.
 
 ## Design
 

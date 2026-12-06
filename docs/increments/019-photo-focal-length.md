@@ -1,4 +1,4 @@
-# Increment 18 — Photo search by focal length
+# Increment 19 — Photo search by focal length
 
 **Status:** Planned
 
@@ -8,11 +8,11 @@ Find photos by focal length, actual or 35mm-equivalent, so a request like "shots
 
 ## Contract
 
-To be settled in its interview. Exact values first; ranges are increment 19.
+To be settled in its interview. Exact values first; ranges are increment 20.
 
 ## Out of scope
 
-Numeric ranges (increment 19).
+Numeric ranges (increment 20).
 
 ## Design
 
@@ -24,4 +24,4 @@ Measured with `mdfind` on 2026-12-04: `kMDItemFocalLength == 19.2` matches 25 ph
 
 ## Risks
 
-- **Zoom lenses record intermediate values** (19.2mm), so an exact focal length misses most zoom shots until ranges arrive in increment 19.
+- **Zoom lenses record intermediate values** (19.2mm), so an exact focal length misses most zoom shots until ranges arrive in increment 20.

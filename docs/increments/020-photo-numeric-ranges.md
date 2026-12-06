@@ -1,4 +1,4 @@
-# Increment 19 — Photo search by numeric ranges
+# Increment 20 — Photo search by numeric ranges
 
 **Status:** Planned
 
@@ -16,5 +16,5 @@ Measured with `mdfind` on 2026-12-04: `kMDItemISOSpeed >= 3200` matches 164 phot
 
 ## Open decisions
 
-- Whether a range replaces the exact value of increments 17 and 18 or sits beside it.
-- Whether the range shape follows the one chosen for capture dates in increment 16.
+- Whether a range replaces the exact value of increments 18 and 19 or sits beside it.
+- Whether the range shape follows the one chosen for capture dates in increment 17.

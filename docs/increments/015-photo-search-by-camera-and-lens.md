@@ -1,10 +1,10 @@
 # Increment 15 — Photo search by camera and lens
 
-**Status:** Done (2026-12-06), not yet released.
+**Status:** Done (2026-12-06), released in 0.5.0.
 
 ## Goal
 
-Find photos by the camera and the lens that took them, for any brand, so a request like "which shots did I take with the XF16-80?" works without Spotlight syntax. It is the first slice of a photography-oriented search; increments 16–19 add capture date, exposure settings, focal length and numeric ranges.
+Find photos by the camera and the lens that took them, for any brand, so a request like "which shots did I take with the XF16-80?" works without Spotlight syntax. It is the first slice of a photography-oriented search; increments 17–20 add capture date, exposure settings, focal length and numeric ranges.
 
 ## Contract
 
@@ -21,7 +21,7 @@ Find photos by the camera and the lens that took them, for any brand, so a reque
 
 ## Out of scope
 
-Capture date (increment 16), exposure settings (increment 17), focal length (increment 18), numeric ranges (increment 19). `folder` and `name_contains`, and with them `unreadableFolders` for unreadable protected folders: a later increment. Location (GPS), star ratings, merging RAW+JPEG pairs, counting photos without indexed metadata.
+Capture date (increment 17), exposure settings (increment 18), focal length (increment 19), numeric ranges (increment 20). `unreadableFolders` for unreadable protected folders: increment 16. `folder` and `name_contains`: a later increment. Location (GPS), star ratings, merging RAW+JPEG pairs, counting photos without indexed metadata.
 
 ## Design
 
@@ -45,11 +45,11 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Contains, ignoring case** (2026-12-04), as `name_contains`: models cannot know the stored strings verbatim.
 - **One `camera` argument over make and model, joined form included** (2026-12-04): users say "Fujifilm X-T4", which neither attribute holds alone.
 - **`camera` matches the joined form at the join** (2026-12-06): `camera` matches when the make contains it, or the model contains it, or, for some space in it, the text before that space ends the make and the text after it starts the model. Each space adds one clause, joined with OR: `fujifilm x-t4` adds make ending in `fujifilm` and model starting with `x-t4`. This is exactly "make and model joined by a space contain it": text found in `make + " " + model` sits in the make, in the model, or across the space. A split at a space inside the make or the model matches nothing, so makes and models with spaces of their own are no problem. The reasoning holds for any attributes joined by a separator, but `camera` is the only criterion that joins attributes, so the rule stays in `camera` until a second one does. Rejected: splitting the text into words, which matches words in any order and far apart (see Design); filtering the joined form in `OxusServer` after the query, which breaks `limit` and `truncated`; dropping the joined form, which reverses the decision above. Cost: one clause for each space, and two spaces between make and model match nothing, as literal matching implies.
-- **Photo means image with camera data, not RAW only** (2026-12-04): RAW only would add a clause and drop 1,102 of the 1,360 X-T4 shots, which are JPEGs, and every phone shot. The definition becomes explicit in increment 16, where a date alone would also match screenshots.
+- **Photo means image with camera data, not RAW only** (2026-12-04): RAW only would add a clause and drop 1,102 of the 1,360 X-T4 shots, which are JPEGs, and every phone shot. The definition becomes explicit in increment 17, where a date alone would also match screenshots.
 - **No shared filters in this slice** (2026-12-04): `folder` and `name_contains` would widen the scope; they are another increment, and `unreadableFolders` comes with `folder`.
 - **Nested `camera` object** (2026-12-04), grouping what the `camera` argument matches; absent values are left out, as `unreadableFolders` is.
 - **Attributes cross the `Spotlight` port by name** (2026-12-06): the port returns each match with the `kMDItem` attributes asked for, and `OxusServer` turns them into a photo. `OxusServer` already writes `kMDItem` names in queries, and leaving out a value Spotlight does not have stays testable with `SpySpotlight`; the cost is that values are untyped until `OxusServer` reads them.
-- **No "unknown" camera** (2026-12-06): Spotlight only tells that an attribute is absent, never why, so oxus leaves out what it does not have and invents no "unknown" value. A make alone or a model alone is kept in `camera`. No result in this slice can lack both: a `camera` search matches make or model, and a lens implies a camera model. Increment 16 decides what a photo without camera data looks like.
+- **No "unknown" camera** (2026-12-06): Spotlight only tells that an attribute is absent, never why, so oxus leaves out what it does not have and invents no "unknown" value. A make alone or a model alone is kept in `camera`. No result in this slice can lack both: a `camera` search matches make or model, and a lens implies a camera model. Increment 17 decides what a photo without camera data looks like.
 - **`search` takes the attribute names to fetch** (2026-12-06): `search(query:limit:folder:attributes:)`, so the adapter knows no photo attribute and `search` and `spotlight_query` ask for none.
 - **The adapter test is generic, on `Finder.app`** (2026-12-06): no always-indexed system file carries camera data, so `MacOSAdaptersTests` checks that real Spotlight returns the attributes asked for and leaves out one an item lacks; the photo mapping is covered by `OxusServerTests` and the acceptance test.
 - **The description warns about missing metadata** (2026-12-04), as `search` does for unindexed folders, rather than counting what was missed.
@@ -69,5 +69,5 @@ None.
 - **A photo without indexed metadata is indistinguishable from a non-match.** Of 4,576 indexed RAF files only 258 carry EXIF: about 4,000 are OneDrive placeholders (`compressed,dataless`), so the importer never read their content, and 281 local files on an external volume also lack it, for an unknown reason. 22,748 camera RAW files are indexed in all.
 - **No always-indexed system file carries camera data:** nothing under `/System`, `/Library` or `/Applications` has a make, model or lens indexed (checked on 2026-12-04), so adapter and acceptance tests cannot rely on a system photo as they rely on `Finder.app`. Folders such as `/private/tmp` are not indexed (increment 5), so a photo written there at test time is not found either.
 - **Make and model text is not standardised:** each manufacturer writes its own strings (`FUJIFILM`/`X-T4`, `Canon EOS 1100D`, `SM-G998B`).
-- **Protected folders drop photos silently:** without access to `~/Downloads`, `~/Documents` or `~/Desktop`, their photos are missing with no `unreadableFolders` until a later increment adds it.
+- **Protected folders drop photos silently:** without access to `~/Downloads`, `~/Documents` or `~/Desktop`, their photos are missing with no `unreadableFolders`. `search_photos` never opens a protected folder, so macOS never asks for access either, and a client where macOS judges oxus itself, such as Claude Desktop, gets no photos from those folders and no way to grant access through the tool (found on 2026-12-06, after 0.5.0). Increment 16 fixes both.
 - **`kMDItemAperture` is not the f-number:** it holds the APEX value (8.6 for f/20).
