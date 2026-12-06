@@ -47,6 +47,12 @@ struct PhotosResponse: Codable, ResultConvertible {
         let path: String
         let camera: Camera?
         let lens: String?
+
+        init(_ item: SpotlightItem) {
+            path = item.path
+            camera = Camera(make: item[.cameraMake], model: item[.cameraModel])
+            lens = item[.lensModel]
+        }
     }
 
     let truncated: Bool
@@ -102,21 +108,4 @@ struct PhotosResponse: Codable, ResultConvertible {
         ]),
         "required": ["photos", "truncated"],
     ])
-}
-
-extension Array where Element == SpotlightItem {
-    var asPhotos: [PhotosResponse.Photo] {
-        map(\.asPhoto)
-    }
-}
-
-extension SpotlightItem {
-    var asPhoto: PhotosResponse.Photo {
-        let make = self[.cameraMake]
-        let model = self[.cameraModel]
-
-        let lens = self[.lensModel]
-
-        return .init(path: path, camera: .init(make: make, model: model), lens: lens)
-    }
 }

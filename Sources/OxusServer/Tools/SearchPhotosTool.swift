@@ -68,7 +68,7 @@ struct SearchPhotosTool: OxusTool {
                 attributes: SpotlightAttribute.photo.map(\.rawValue)
             )
             return try PhotosResponse(
-                photos: matches.items.asPhotos,
+                photos: matches.items.map(PhotosResponse.Photo.init),
                 truncated: matches.truncated
             ).asResult
         } catch SearchPhotosCriteria.Error.noFilters {
