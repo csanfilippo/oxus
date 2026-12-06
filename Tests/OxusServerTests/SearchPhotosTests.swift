@@ -162,4 +162,33 @@ import Testing
         #expect(isError == true)
         #expect(texts(in: content).first?.contains(message) == true)
     }
+
+    @Test func `A photo carries its path, its camera's make and model, and its lens`() async throws {
+        let spy = SpySpotlight(result: [
+            SpotlightItem(
+                path: "/Pictures/DSCF0001.RAF",
+                attributes: [
+                    "kMDItemAcquisitionMake": "FUJIFILM",
+                    "kMDItemAcquisitionModel": "X-T4",
+                    "kMDItemLensModel": "XF16-80mmF4 R OIS WR",
+                ]
+            )
+        ])
+        let client = try await connectedClient(spotlight: spy)
+
+        let result = try await client.send(CallTool.request(.init(name: "search_photos", arguments: ["camera": "x-t4"]))).value
+
+        #expect(
+            result.structuredContent == [
+                "photos": [
+                    [
+                        "path": "/Pictures/DSCF0001.RAF",
+                        "camera": ["make": "FUJIFILM", "model": "X-T4"],
+                        "lens": "XF16-80mmF4 R OIS WR",
+                    ]
+                ],
+                "truncated": false,
+            ]
+        )
+    }
 }

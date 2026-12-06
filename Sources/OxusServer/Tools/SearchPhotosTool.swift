@@ -47,31 +47,7 @@ struct SearchPhotosTool: OxusTool {
             "required": [],
         ]),
         annotations: Tool.Annotations(readOnlyHint: true, openWorldHint: false),
-        outputSchema: .object([
-            "type": "object",
-            "properties": .object([
-                "photos": .object([
-                    "type": "array",
-                    "items": .object([
-                        "type": "object",
-                        "properties": .object([
-                            "path": .object(["type": "string"]),
-                            "camera": .object([
-                                "type": "object",
-                                "properties": .object([
-                                    "make": .object(["type": "string"]),
-                                    "model": .object(["type": "string"]),
-                                ]),
-                            ]),
-                            "lens": .object(["type": "string"]),
-                        ]),
-                        "required": ["path"],
-                    ]),
-                ]),
-                "truncated": .object(["type": "boolean"]),
-            ]),
-            "required": ["photos", "truncated"],
-        ])
+        outputSchema: PhotosResponse.schema
     )
 
     let spotlight: any Spotlight
@@ -83,8 +59,11 @@ struct SearchPhotosTool: OxusTool {
 
             let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
 
-            _ = try await spotlight.search(query: criteria.query, limit: .default, folder: nil)
-            return CallTool.Result()
+            let matches = try await spotlight.search(query: criteria.query, limit: .default, folder: nil)
+            return try PhotosResponse(
+                photos: matches.items.asPhotos,
+                truncated: matches.truncated
+            ).asResult
         } catch SearchPhotosCriteria.Error.noFilters {
             return Error.noFilters.asResult
         } catch let error as ToolFailure {
