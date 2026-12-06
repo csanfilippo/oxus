@@ -350,6 +350,48 @@ import Testing
         #expect(content["truncated"] == false)
     }
 
+    @Test(.enabled("this Mac has an indexed photo with a camera model and a lens") { await Self.indexedPhoto() != nil })
+    func `a client searches photos by camera and lens over MCP and receives each matching photo with its path, camera and lens`()
+        async throws
+    {
+        let known = try #require(await Self.indexedPhoto())
+        let client = try await connectedClient(spotlight: CoreServicesSpotlight())
+
+        let result = try await client.send(
+            CallTool.request(
+                .init(name: "search_photos", arguments: ["camera": .string(known.model), "lens": .string(known.lens)])
+            )
+        ).value
+
+        let photos = try #require(result.structuredContent?.objectValue?["photos"]?.arrayValue)
+        #expect(!photos.isEmpty)
+        for photo in photos.compactMap(\.objectValue) {
+            let camera = photo["camera"]?.objectValue
+            let make = camera?["make"]?.stringValue ?? ""
+            let model = camera?["model"]?.stringValue ?? ""
+            #expect(photo["path"]?.stringValue?.hasPrefix("/") == true)
+            #expect(make.localizedCaseInsensitiveContains(known.model) || model.localizedCaseInsensitiveContains(known.model))
+            #expect(photo["lens"]?.stringValue?.localizedCaseInsensitiveContains(known.lens) == true)
+        }
+    }
+
+    // Photos differ from Mac to Mac, so the photo test searches for the camera and lens of one this Mac has indexed.
+    private static func indexedPhoto() async -> (model: String, lens: String)? {
+        let matches = try? await CoreServicesSpotlight().search(
+            query: Query(#"kMDItemAcquisitionModel == "*" && kMDItemLensModel == "*""#),
+            limit: Limit(1),
+            folder: nil,
+            attributes: ["kMDItemAcquisitionModel", "kMDItemLensModel"]
+        )
+        guard let photo = matches?.items.first,
+            let model = photo.attributes["kMDItemAcquisitionModel"],
+            let lens = photo.attributes["kMDItemLensModel"]
+        else {
+            return nil
+        }
+        return (model, lens)
+    }
+
     // Unscoped calls probe the home's protected folders; the real home would make runs prompt and depend on its privacy settings.
     private static let home: String = {
         let home = FileManager.default.temporaryDirectory.appending(path: "oxus-acceptance-home")

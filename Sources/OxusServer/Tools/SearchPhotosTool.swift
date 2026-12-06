@@ -60,7 +60,12 @@ struct SearchPhotosTool: OxusTool {
             let criteria = try SearchPhotosCriteria(camera: camera, lens: lens)
             let limit = try arguments.optional(LimitArgument.self)?.limit ?? .default
 
-            let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: nil)
+            let matches = try await spotlight.search(
+                query: criteria.query,
+                limit: limit,
+                folder: nil,
+                attributes: ["kMDItemAcquisitionMake", "kMDItemAcquisitionModel", "kMDItemLensModel"]
+            )
             return try PhotosResponse(
                 photos: matches.items.asPhotos,
                 truncated: matches.truncated
