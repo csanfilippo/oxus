@@ -33,7 +33,7 @@ enum Kind: String, CaseIterable {
     case application
 
     var query: Query {
-        Query(attribute: "kMDItemContentTypeTree", matches: contentType)
+        Query(attribute: .contentTypeTree, matches: contentType)
     }
 
     private var contentType: String {

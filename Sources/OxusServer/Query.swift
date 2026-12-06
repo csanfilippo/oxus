@@ -47,19 +47,19 @@ public struct Query: Sendable {
         self.text = text
     }
 
-    init(attribute: String, matches pattern: String, comparison: Comparison = .caseSensitive) {
-        text = #"\#(attribute) == "\#(pattern)"\#(comparison.rawValue)"#
+    init(attribute: SpotlightAttribute, matches pattern: String, comparison: Comparison = .caseSensitive) {
+        text = #"\#(attribute.rawValue) == "\#(pattern)"\#(comparison.rawValue)"#
     }
 
-    init(attribute: String, contains text: String, comparison: Comparison) {
+    init(attribute: SpotlightAttribute, contains text: String, comparison: Comparison) {
         self.init(attribute: attribute, matches: "*\(Self.literal(text))*", comparison: comparison)
     }
 
-    init(attribute: String, endsWith text: String, comparison: Comparison) {
+    init(attribute: SpotlightAttribute, endsWith text: String, comparison: Comparison) {
         self.init(attribute: attribute, matches: "*\(Self.literal(text))", comparison: comparison)
     }
 
-    init(attribute: String, startsWith text: String, comparison: Comparison) {
+    init(attribute: SpotlightAttribute, startsWith text: String, comparison: Comparison) {
         self.init(attribute: attribute, matches: "\(Self.literal(text))*", comparison: comparison)
     }
 
@@ -87,7 +87,7 @@ public struct Query: Sendable {
         text = "(\(alternatives.joined(separator: " || ")))"
     }
 
-    static let everyFile = Query(attribute: "kMDItemDisplayName", matches: "*")
+    static let everyFile = Query(attribute: .displayName, matches: "*")
 }
 
 struct QueryArgument: NonEmptyStringArgument {

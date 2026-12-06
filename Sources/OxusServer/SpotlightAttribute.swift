@@ -22,8 +22,18 @@
  SOFTWARE.
  */
 
-enum PhotoAttribute: String, CaseIterable {
-    case make = "kMDItemAcquisitionMake"
-    case model = "kMDItemAcquisitionModel"
-    case lens = "kMDItemLensModel"
+enum SpotlightAttribute: String {
+    case displayName = "kMDItemDisplayName"
+    case contentTypeTree = "kMDItemContentTypeTree"
+    case cameraMake = "kMDItemAcquisitionMake"
+    case cameraModel = "kMDItemAcquisitionModel"
+    case lensModel = "kMDItemLensModel"
+
+    static let photo: [SpotlightAttribute] = [.cameraMake, .cameraModel, .lensModel]
+}
+
+extension SpotlightItem {
+    subscript(_ attribute: SpotlightAttribute) -> String? {
+        attributes[attribute.rawValue]
+    }
 }

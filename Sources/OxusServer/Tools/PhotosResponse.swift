@@ -112,10 +112,10 @@ extension Array where Element == SpotlightItem {
 
 extension SpotlightItem {
     var asPhoto: PhotosResponse.Photo {
-        let make = attributes[PhotoAttribute.make.rawValue]
-        let model = attributes[PhotoAttribute.model.rawValue]
+        let make = self[.cameraMake]
+        let model = self[.cameraModel]
 
-        let lens = attributes[PhotoAttribute.lens.rawValue]
+        let lens = self[.lensModel]
 
         return .init(path: path, camera: .init(make: make, model: model), lens: lens)
     }

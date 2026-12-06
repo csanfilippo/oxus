@@ -34,8 +34,8 @@ struct CameraCriterion {
     var query: Query {
         Query(
             anyOf: [
-                Query(attribute: PhotoAttribute.make.rawValue, contains: text.value, comparison: .ignoringCase),
-                Query(attribute: PhotoAttribute.model.rawValue, contains: text.value, comparison: .ignoringCase),
+                Query(attribute: .cameraMake, contains: text.value, comparison: .ignoringCase),
+                Query(attribute: .cameraModel, contains: text.value, comparison: .ignoringCase),
             ] + acrossTheJoin
         )
     }
@@ -44,8 +44,8 @@ struct CameraCriterion {
     private var acrossTheJoin: [Query] {
         splitsAtEachSpace.map { split in
             Query(
-                Query(attribute: PhotoAttribute.make.rawValue, endsWith: split.beforeSpace, comparison: .ignoringCase),
-                and: Query(attribute: PhotoAttribute.model.rawValue, startsWith: split.afterSpace, comparison: .ignoringCase)
+                Query(attribute: .cameraMake, endsWith: split.beforeSpace, comparison: .ignoringCase),
+                and: Query(attribute: .cameraModel, startsWith: split.afterSpace, comparison: .ignoringCase)
             )
         }
     }
