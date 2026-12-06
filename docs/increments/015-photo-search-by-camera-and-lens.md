@@ -48,6 +48,8 @@ Spotlight attributes measured on 2026-12-04 on the user's Mac with `mdfind` and 
 - **Nested `camera` object** (2026-12-04), grouping what the `camera` argument matches; absent values are left out, as `unreadableFolders` is.
 - **Attributes cross the `Spotlight` port by name** (2026-12-06): the port returns each match with the `kMDItem` attributes asked for, and `OxusServer` turns them into a photo. `OxusServer` already writes `kMDItem` names in queries, and leaving out a value Spotlight does not have stays testable with `SpySpotlight`; the cost is that values are untyped until `OxusServer` reads them.
 - **No "unknown" camera** (2026-12-06): Spotlight only tells that an attribute is absent, never why, so oxus leaves out what it does not have and invents no "unknown" value. A make alone or a model alone is kept in `camera`. No result in this slice can lack both: a `camera` search matches make or model, and a lens implies a camera model. Increment 16 decides what a photo without camera data looks like.
+- **`search` takes the attribute names to fetch** (2026-12-06): `search(query:limit:folder:attributes:)`, so the adapter knows no photo attribute and `search` and `spotlight_query` ask for none.
+- **The adapter test is generic, on `Finder.app`** (2026-12-06): no always-indexed system file carries camera data, so `MacOSAdaptersTests` checks that real Spotlight returns the attributes asked for and leaves out one an item lacks; the photo mapping is covered by `OxusServerTests` and the acceptance test.
 - **The description warns about missing metadata** (2026-12-04), as `search` does for unindexed folders, rather than counting what was missed.
 - **RAW+JPEG pairs stay two photos** (2026-12-04).
 

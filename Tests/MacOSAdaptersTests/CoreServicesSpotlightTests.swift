@@ -37,6 +37,20 @@ import Testing
         #expect(matches.paths.contains("/System/Library/CoreServices/Finder.app"))
     }
 
+    @Test func `Real Spotlight returns the attributes asked for alongside each path, leaving out those an item lacks`() async throws {
+        let spotlight = CoreServicesSpotlight()
+
+        let matches = try await spotlight.search(
+            query: Query(#"kMDItemFSName == "Finder.app""#),
+            limit: Limit(10),
+            folder: nil,
+            attributes: ["kMDItemFSName", "kMDItemLensModel"]
+        )
+
+        let finder = try #require(matches.items.first { $0.path == "/System/Library/CoreServices/Finder.app" })
+        #expect(finder.attributes == ["kMDItemFSName": "Finder.app"])
+    }
+
     @Test func `Real Spotlight returns at most the requested number of paths`() async throws {
         let spotlight = CoreServicesSpotlight()
 

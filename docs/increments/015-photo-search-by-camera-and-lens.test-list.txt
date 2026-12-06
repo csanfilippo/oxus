@@ -30,4 +30,4 @@
 - [x] A search with neither camera nor lens is rejected as an error result
 - [x] A blank or non-string camera or lens is rejected as an error result
 - [x] More matching photos than limit returns limit photos with truncated true
-- [ ] Real Spotlight returns a photo's make, model and lens alongside its path
+- [x] Real Spotlight returns the attributes asked for alongside each path, leaving out those an item lacks

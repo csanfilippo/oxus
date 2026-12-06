@@ -33,8 +33,14 @@ import OxusServer
 }
 
 public struct CoreServicesSpotlight: Spotlight {
-    @SpotlightQueries
     public func search(query: Query, limit: Limit, folder: Folder?) async throws(SpotlightError) -> SpotlightMatches {
+        try await search(query: query, limit: limit, folder: folder, attributes: [])
+    }
+
+    @SpotlightQueries
+    public func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+        -> SpotlightMatches
+    {
 
         guard let spotlightQuery = MDQueryCreate(kCFAllocatorDefault, query.text as CFString, nil, nil) else {
             throw .malformedQuery(query: query.text)
@@ -51,15 +57,19 @@ public struct CoreServicesSpotlight: Spotlight {
 
         let resultCount = MDQueryGetResultCount(spotlightQuery)
 
-        let paths = (0..<min(resultCount, limit.value)).compactMap { index in
+        let items = (0..<min(resultCount, limit.value)).compactMap { index -> SpotlightItem? in
             let item = Unmanaged<MDItem>.fromOpaque(MDQueryGetResultAtIndex(spotlightQuery, index)).takeUnretainedValue()
-            return MDItemCopyAttribute(item, kMDItemPath) as? String
+            guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else {
+                return nil
+            }
+
+            let values = attributes.compactMap { name in
+                (MDItemCopyAttribute(item, name as CFString) as? String).map { (name, $0) }
+            }
+            return SpotlightItem(path: path, attributes: Dictionary(uniqueKeysWithValues: values))
         }
 
-        return SpotlightMatches(
-            items: paths.map { SpotlightItem(path: $0, attributes: [:]) },
-            truncated: resultCount > limit.value
-        )
+        return SpotlightMatches(items: items, truncated: resultCount > limit.value)
     }
 
     public init() {}
