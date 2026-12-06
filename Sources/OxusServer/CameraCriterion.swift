@@ -42,16 +42,18 @@ struct CameraCriterion {
 
     // Text found in make + " " + model either lies in one of them or spans the space between them.
     private var acrossTheJoin: [Query] {
+        splitsAtEachSpace.map { split in
+            Query(
+                Query(attribute: PhotoAttribute.make.rawValue, endsWith: split.beforeSpace, comparison: .ignoringCase),
+                and: Query(attribute: PhotoAttribute.model.rawValue, startsWith: split.afterSpace, comparison: .ignoringCase)
+            )
+        }
+    }
+
+    private var splitsAtEachSpace: [(beforeSpace: String, afterSpace: String)] {
         let value = text.value
         return value.indices.filter { value[$0] == " " }.map { space in
-            Query(
-                Query(attribute: PhotoAttribute.make.rawValue, endsWith: String(value[..<space]), comparison: .ignoringCase),
-                and: Query(
-                    attribute: PhotoAttribute.model.rawValue,
-                    startsWith: String(value[value.index(after: space)...]),
-                    comparison: .ignoringCase
-                )
-            )
+            (String(value[..<space]), String(value[value.index(after: space)...]))
         }
     }
 }
