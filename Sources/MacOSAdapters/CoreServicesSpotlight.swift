@@ -53,20 +53,26 @@ public struct CoreServicesSpotlight: Spotlight {
 
         let resultCount = MDQueryGetResultCount(spotlightQuery)
 
-        let items = (0..<min(resultCount, limit.value)).compactMap { index -> SpotlightItem? in
+        let items = (0..<min(resultCount, limit.value)).compactMap { index in
             let item = Unmanaged<MDItem>.fromOpaque(MDQueryGetResultAtIndex(spotlightQuery, index)).takeUnretainedValue()
-            guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else {
-                return nil
-            }
-
-            let values = attributes.compactMap { name in
-                (MDItemCopyAttribute(item, name as CFString) as? String).map { (name, $0) }
-            }
-            return SpotlightItem(path: path, attributes: Dictionary(uniqueKeysWithValues: values))
+            return SpotlightItem(item, attributes: attributes)
         }
 
         return SpotlightMatches(items: items, truncated: resultCount > limit.value)
     }
 
     public init() {}
+}
+
+extension SpotlightItem {
+    fileprivate init?(_ item: MDItem, attributes: [String]) {
+        guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else {
+            return nil
+        }
+
+        let values = attributes.compactMap { name in
+            (MDItemCopyAttribute(item, name as CFString) as? String).map { (name, $0) }
+        }
+        self.init(path: path, attributes: Dictionary(uniqueKeysWithValues: values))
+    }
 }
