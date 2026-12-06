@@ -1,6 +1,6 @@
 # Increment 16 — Unreadable protected folders in photo search
 
-**Status:** Planned (2026-12-06). Inserted before capture date, which moved to increment 17, because the gap it closes was found in released 0.5.0.
+**Status:** Done (2026-12-06), checked by hand in Claude Desktop; unreleased. Inserted before capture date, which moved to increment 17, because the gap it closes was found in released 0.5.0.
 
 ## Goal
 
@@ -29,7 +29,16 @@ None.
 - **Description unchanged** (2026-12-06): as for `spotlight_query` and `search`, the output schema explains `unreadableFolders`.
 - **Probe order as increment 9** (2026-12-06): after argument checks, before the Spotlight query, so an invalid call never prompts.
 - **Changelog: Fixed** (2026-12-06): one entry for the silent empty result and the missing prompt. The new result field makes the release 0.6.0 under `docs/releasing.md`.
+- **Shared `unreadableFolders` schema** (2026-12-06): `search_photos` and the path tools describe the field with one schema, naming the result field whose files are missing (`paths` or `photos`).
 - **Manual check in Claude Desktop** (2026-12-06): after `tccutil reset` for oxus, the X-T4 search must prompt, list a denied folder, and return the folder's photos once allowed.
+
+## Manual check
+
+2026-12-06, Claude Desktop running the local release build. The Downloads, Documents and Desktop permissions were reset with `tccutil reset`, then Claude Desktop was asked to search photos with camera `fujifilm x-t4`.
+
+- **Prompt:** the search brought up macOS's access prompt.
+- **Denied:** with Desktop denied and Downloads allowed, the result listed `/Users/feanor/Desktop` in `unreadableFolders` with the Files and Folders › Desktop fix, and returned the two X-T4 photos in `~/Downloads`, with `truncated: false`.
+- **Allowed:** after Desktop was allowed in System Settings, the same search returned the same result until Claude Desktop was restarted. After the restart it returned Desktop photos, with `truncated: true` and no `unreadableFolders`.
 
 ## Test list
 
@@ -37,5 +46,6 @@ None.
 
 ## Risks
 
+- **Access granted while oxus runs takes effect only after a restart.** In the manual check, Desktop's photos came back only once Claude Desktop restarted oxus, so a user who applies the fix and searches again still sees the folder denied. The cause is not known. README's troubleshooting tells the user to quit and reopen the client after granting access.
 - **The prompt is answered during the tool call.** The call waits while the prompt is open; a client that gives up first returns before the user answers, as for `search` and `spotlight_query`.
 - **A denied folder stays denied.** Once the user declines the prompt, macOS does not ask again; only `unreadableFolders` and its fix tell the user what to change.

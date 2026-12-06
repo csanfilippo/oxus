@@ -77,7 +77,7 @@ oxus runs locally and makes no network requests, but it gives the connected MCP 
 
 ## Tools
 
-Without access to `~/Downloads`, `~/Documents` or `~/Desktop`, Spotlight silently leaves out their files. So a `spotlight_query`, a `search` without a `folder`, and a `search` whose `folder` contains one of them also return `unreadableFolders`: one `{"path": ..., "fix": ...}` per folder macOS privacy protection denies to oxus, the fix naming the Files and Folders setting to change.
+Without access to `~/Downloads`, `~/Documents` or `~/Desktop`, Spotlight silently leaves out their files. So a `spotlight_query`, a `search_photos`, a `search` without a `folder`, and a `search` whose `folder` contains one of them also return `unreadableFolders`: one `{"path": ..., "fix": ...}` per folder macOS privacy protection denies to oxus, the fix naming the Files and Folders setting to change.
 
 Every result carries `truncated` next to `paths`. It is `true` when more matches exist than `limit` allows, so raise `limit` or narrow the search, and `false` when `paths` holds every match.
 
@@ -134,7 +134,7 @@ Finds photos by the camera and the lens that took them, for any brand, without S
 
 The result is `{"photos": [...], "truncated": false}`, as structured content and as JSON in a single text block. Each photo is `{"path": ..., "camera": {"make": ..., "model": ...}, "lens": ...}`, leaving out any value Spotlight does not have, such as the lens of many phone shots, e.g. `{"photos":[{"path":"/Users/me/Pictures/DSCF0001.RAF","camera":{"make":"FUJIFILM","model":"X-T4"},"lens":"XF16-80mmF4 R OIS WR"}],"truncated":false}`. Each file is its own photo, so a RAW+JPEG pair returns two.
 
-Only photos whose metadata Spotlight has indexed can be found: a cloud placeholder that was never downloaded, for example, has none. `search_photos` does not report the Downloads, Documents and Desktop folders macOS privacy protection hides from Spotlight: without access to them, their photos are missing with no `unreadableFolders`.
+Only photos whose metadata Spotlight has indexed can be found: a cloud placeholder that was never downloaded, for example, has none. Downloads, Documents and Desktop folders macOS privacy protection denies to oxus are listed in `unreadableFolders`, next to `photos` and `truncated`: their photos are missing until you allow access.
 
 ## Troubleshooting
 
@@ -148,6 +148,8 @@ Which app macOS asks about depends on what launched oxus:
 - **A terminal**, e.g. Claude Code in iTerm: the terminal app. No prompt names oxus; the terminal's access applies.
 
 To grant access, open System Settings › Privacy & Security › Files and Folders and turn on the folder for oxus if it is listed there, otherwise for the app that launched oxus.
+
+Access you grant while oxus is running may not reach it: the folder can stay denied until oxus starts again. Quit and reopen the client, e.g. Claude Desktop, so that it starts a new oxus, then run the search again.
 
 The tool call waits while the access prompt is open. If the client gives up first, answer the prompt and run the search again.
 

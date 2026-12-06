@@ -14,13 +14,13 @@
 - Tests cannot make TCC deny a folder: server tests use a fake file system, and the real denial and prompt are checked by hand in Claude Desktop
 
 ## Test List (TDD)
-- [ ] Acceptance test: a client searches photos with a temporary home whose protected folders are readable and receives no unreadableFolders
-- [ ] search_photos advertises unreadableFolders in its output schema, not required, each entry with path and fix
-- [ ] search_photos with ~/Downloads denied by privacy protection returns the photos Spotlight finds and one unreadableFolders entry with the Downloads path and the Files and Folders › Downloads fix
-- [ ] search_photos with all three protected folders denied returns three entries in Downloads, Documents, Desktop order, each naming its own setting
-- [ ] search_photos with all three protected folders readable returns no unreadableFolders key
-- [ ] For search_photos, a protected folder that is missing, lacks read permission or fails with another reason adds no entry
-- [ ] search_photos probes the protected folders before Spotlight runs the query
-- [ ] A search_photos call with a rejected argument returns its error and probes no protected folder
-- [ ] search_photos returns a single text block that decodes to its structured content, including unreadableFolders
-- [ ] Manual: after resetting oxus's folder access, Claude Desktop's search_photos for the X-T4 brings up the access prompt; denied, the result lists the folder in unreadableFolders; allowed, the folder's photos come back; results recorded in the increment doc
+- [x] Acceptance test: a client searches photos with a temporary home whose protected folders are readable and receives no unreadableFolders
+- [x] search_photos advertises unreadableFolders in its output schema, not required, each entry with path and fix
+- [x] search_photos with ~/Downloads denied by privacy protection returns the photos Spotlight finds and one unreadableFolders entry with the Downloads path and the Files and Folders › Downloads fix
+- [x] search_photos with all three protected folders denied returns three entries in Downloads, Documents, Desktop order, each naming its own setting
+- [x] search_photos with all three protected folders readable returns no unreadableFolders key
+- [x] For search_photos, a protected folder that is missing, lacks read permission or fails with another reason adds no entry
+- [x] search_photos probes the protected folders before Spotlight runs the query
+- [x] A search_photos call with a rejected argument returns its error and probes no protected folder
+- [x] search_photos returns a single text block that decodes to its structured content, including unreadableFolders
+- [x] Manual: after resetting oxus's folder access, Claude Desktop's search_photos for the X-T4 brings up the access prompt; denied, the result lists the folder in unreadableFolders; allowed, the folder's photos come back; results recorded in the increment doc

@@ -4,6 +4,10 @@ All notable changes to oxus are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- `search_photos` no longer leaves out the photos in `~/Downloads`, `~/Documents` and `~/Desktop` without a word when macOS privacy protection denies them to oxus: it lists each denied folder in `unreadableFolders`, as `spotlight_query` and `search` do. In a client where macOS judges oxus itself, such as Claude Desktop, a photo search now brings up the access prompt, so it no longer returns no photos with no way to grant access.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
