@@ -17,4 +17,4 @@ Measured with `mdfind` on 2026-12-04: `kMDItemISOSpeed >= 3200` matches 164 phot
 ## Open decisions
 
 - Whether a range replaces the exact value of increments 18 and 19 or sits beside it.
-- Whether the range shape follows the one chosen for capture dates in increment 17.
+- Whether the range shape follows increment 17's `taken_from` and `taken_to`: two optional arguments, both inclusive.

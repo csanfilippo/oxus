@@ -1,0 +1,29 @@
+# Increment 17: photo search by capture date - Test List
+
+## Specifications
+- Arguments: `search_photos` gains `taken_from` and `taken_to` (string, optional, `YYYY-MM-DD`)
+- Both inclusive, on the camera's clock date; the same date twice is one day; one alone is open-ended
+- Combined with `camera` and `lens` with AND; at least one of the four is required
+- A photo is an image with a make, a model or a lens indexed
+- Capture date: `kMDItemContentCreationDate`, read in the Mac's time zone
+- Output: each photo gains `takenAt`, clock time without zone (`2019-07-18T19:58:45`); left out when Spotlight does not have it
+- Blank, non-string, malformed or nonexistent date, or `taken_from` after `taken_to`: result with isError, and no folder probed
+- Description: capture date criteria, their format, inclusive, either may be omitted, at least one of the four criteria is required
+
+## Test List (TDD)
+- [ ] Acceptance test: a client searches photos taken in a period over MCP and receives each matching photo with its capture date
+- [ ] search_photos advertises optional taken_from and taken_to, and takenAt in its output schema
+- [ ] The search_photos description says it finds photos by capture date, the date format, that both ends are inclusive and optional, and that at least one criterion is required
+- [ ] taken_from matches photos taken from the start of that day
+- [ ] taken_to matches photos taken up to the end of that day
+- [ ] The same date as taken_from and taken_to matches that whole day
+- [ ] A period and a camera or lens match only photos that satisfy all of them
+- [ ] A search by date alone matches only images with a make, a model or a lens
+- [ ] A photo carries its capture date as clock time without a time zone
+- [ ] A photo without a capture date leaves takenAt out
+- [ ] A blank or non-string date is rejected as an error result
+- [ ] A date not written as YYYY-MM-DD, or a day that does not exist, is rejected as an error result
+- [ ] taken_from after taken_to is rejected as an error result
+- [ ] A search with none of camera, lens, taken_from and taken_to is rejected as an error result
+- [ ] Real Spotlight returns a date attribute asked for
+- [ ] Real Spotlight reads a date without a time zone as local time
