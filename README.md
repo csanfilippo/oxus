@@ -8,6 +8,8 @@
 
 A macOS [MCP](https://modelcontextprotocol.io) server that exposes Spotlight search to AI agents: find files, and photos by camera and lens.
 
+oxus is listed on [Glama](https://glama.ai/mcp/servers/csanfilippo/oxus).
+
 > **Status:** 0.6.0. `spotlight_query` runs raw Spotlight queries, `search` finds files by name, kind and folder without query syntax, and `search_photos` finds photos by camera and lens and returns each with its camera and lens. All three report the Downloads, Documents and Desktop folders macOS privacy protection hides from Spotlight, and whether `limit` cut the result off. `oxus --version` reports the installed version. Runs on macOS 27; checked by hand with Claude Code and Claude Desktop.
 
 ## Requirements
