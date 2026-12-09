@@ -41,9 +41,8 @@ struct SearchTool: OxusTool {
         }
     }
 
-    let spotlight: any Spotlight
+    let search: ScopedSearch
     let home: Folder
-    let folderAccess: FolderAccess
 
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         do {
@@ -54,16 +53,7 @@ struct SearchTool: OxusTool {
                 folder: folder
             )
             let limit = try LimitArgument.limit(in: arguments)
-            if let folder = criteria.folder {
-                try folderAccess.checkSearchable(folder)
-            }
-            let unreadableFolders = folderAccess.unreadableFolders(in: criteria.folder)
-            let matches = try await spotlight.search(query: criteria.query, limit: limit, folder: criteria.folder)
-            return try PathsResponse(
-                paths: matches.paths,
-                unreadableFolders: unreadableFolders,
-                truncated: matches.truncated
-            ).asResult
+            return try PathsResponse(await search.run(criteria.query, limit: limit, in: criteria.folder)).asResult
         } catch SearchCriteria.Error.noFilters {
             throw Error.noFilters
         }

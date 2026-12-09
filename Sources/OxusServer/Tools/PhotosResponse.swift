@@ -31,10 +31,10 @@ struct PhotosResponse: Codable, ResultConvertible {
     let unreadableFolders: [UnreadableFolder]?
     let truncated: Bool
 
-    init(photos: [Photo], unreadableFolders: [UnreadableFolder] = [], truncated: Bool) {
-        self.photos = photos
-        self.unreadableFolders = unreadableFolders.isEmpty ? nil : unreadableFolders
-        self.truncated = truncated
+    init(_ outcome: SearchOutcome) {
+        photos = outcome.matches.items.map(Photo.init)
+        unreadableFolders = outcome.unreadableFolders.isEmpty ? nil : outcome.unreadableFolders
+        truncated = outcome.matches.truncated
     }
 
     static let schema: Value = .object([

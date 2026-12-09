@@ -25,8 +25,7 @@
 import MCP
 
 struct SpotlightQueryTool: OxusTool {
-    let spotlight: any Spotlight
-    let folderAccess: FolderAccess
+    let search: ScopedSearch
 
     let definition: Tool = .readOnly(
         name: "spotlight_query",
@@ -40,12 +39,6 @@ struct SpotlightQueryTool: OxusTool {
     func call(with arguments: [String: Value]) async throws -> CallTool.Result {
         let query = try arguments.required(QueryArgument.self).query
         let limit = try LimitArgument.limit(in: arguments)
-        let unreadableFolders = folderAccess.unreadableFolders(in: nil)
-        let matches = try await spotlight.search(query: query, limit: limit, folder: nil)
-        return try PathsResponse(
-            paths: matches.paths,
-            unreadableFolders: unreadableFolders,
-            truncated: matches.truncated
-        ).asResult
+        return try PathsResponse(await search.run(query, limit: limit, in: nil)).asResult
     }
 }

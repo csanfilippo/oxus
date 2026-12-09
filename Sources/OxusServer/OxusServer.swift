@@ -31,11 +31,11 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
         capabilities: .init(tools: .init())
     )
 
-    let folderAccess = FolderAccess(fileSystem: fileSystem, home: home)
+    let search = ScopedSearch(spotlight: spotlight, folderAccess: FolderAccess(fileSystem: fileSystem, home: home))
     let tools: [any OxusTool] = [
-        SpotlightQueryTool(spotlight: spotlight, folderAccess: folderAccess),
-        SearchTool(spotlight: spotlight, home: home, folderAccess: folderAccess),
-        SearchPhotosTool(spotlight: spotlight, folderAccess: folderAccess),
+        SpotlightQueryTool(search: search),
+        SearchTool(search: search, home: home),
+        SearchPhotosTool(search: search),
     ]
 
     await server.withMethodHandler(ListTools.self) { _ in

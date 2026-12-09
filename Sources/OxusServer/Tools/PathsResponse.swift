@@ -30,10 +30,10 @@ struct PathsResponse: Codable, ResultConvertible {
     let unreadableFolders: [UnreadableFolder]?
     let truncated: Bool
 
-    init(paths: [String], unreadableFolders: [UnreadableFolder] = [], truncated: Bool) {
-        self.paths = paths
-        self.unreadableFolders = unreadableFolders.isEmpty ? nil : unreadableFolders
-        self.truncated = truncated
+    init(_ outcome: SearchOutcome) {
+        paths = outcome.matches.paths
+        unreadableFolders = outcome.unreadableFolders.isEmpty ? nil : outcome.unreadableFolders
+        truncated = outcome.matches.truncated
     }
 
     static let schema: Value = .object([
