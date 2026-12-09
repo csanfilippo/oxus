@@ -71,7 +71,7 @@ extension SpotlightItem {
         }
 
         let values = attributes.compactMap { name in
-            (MDItemCopyAttribute(item, name.rawValue as CFString) as? String).map { (name, $0) }
+            (MDItemCopyAttribute(item, name.rawValue as CFString) as? String).map { (name, SpotlightValue.text($0)) }
         }
         self.init(path: path, attributes: Dictionary(uniqueKeysWithValues: values))
     }

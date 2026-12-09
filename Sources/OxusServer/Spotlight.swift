@@ -36,11 +36,15 @@ public enum SpotlightError: Error, ToolFailure {
     }
 }
 
+public enum SpotlightValue: Sendable, Equatable {
+    case text(String)
+}
+
 public struct SpotlightItem: Sendable {
     public let path: String
-    public let attributes: [SpotlightAttribute: String]
+    public let attributes: [SpotlightAttribute: SpotlightValue]
 
-    public init(path: String, attributes: [SpotlightAttribute: String]) {
+    public init(path: String, attributes: [SpotlightAttribute: SpotlightValue]) {
         self.path = path
         self.attributes = attributes
     }

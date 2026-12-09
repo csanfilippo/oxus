@@ -32,9 +32,3 @@ public enum SpotlightAttribute: String, Sendable {
 
     static let photo: [SpotlightAttribute] = [.cameraMake, .cameraModel, .lensModel]
 }
-
-extension SpotlightItem {
-    subscript(_ attribute: SpotlightAttribute) -> String? {
-        attributes[attribute]
-    }
-}

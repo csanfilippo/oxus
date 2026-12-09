@@ -399,8 +399,8 @@ import Testing
             attributes: [SpotlightAttribute.cameraModel, SpotlightAttribute.lensModel]
         )
         guard let photo = matches?.items.first,
-            let model = photo.attributes[.cameraModel],
-            let lens = photo.attributes[.lensModel]
+            case .text(let model)? = photo.attributes[.cameraModel],
+            case .text(let lens)? = photo.attributes[.lensModel]
         else {
             return nil
         }

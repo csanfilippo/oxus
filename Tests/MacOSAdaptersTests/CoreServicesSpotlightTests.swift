@@ -48,7 +48,7 @@ import Testing
         )
 
         let finder = try #require(matches.items.first { $0.path == "/System/Library/CoreServices/Finder.app" })
-        #expect(finder.attributes == [.fsName: "Finder.app"])
+        #expect(finder.attributes == [.fsName: .text("Finder.app")])
     }
 
     @Test func `Real Spotlight returns at most the requested number of paths`() async throws {
