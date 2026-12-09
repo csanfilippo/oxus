@@ -214,9 +214,9 @@ import Testing
             SpotlightItem(
                 path: "/Pictures/DSCF0001.RAF",
                 attributes: [
-                    "kMDItemAcquisitionMake": "FUJIFILM",
-                    "kMDItemAcquisitionModel": "X-T4",
-                    "kMDItemLensModel": "XF16-80mmF4 R OIS WR",
+                    .cameraMake: "FUJIFILM",
+                    .cameraModel: "X-T4",
+                    .lensModel: "XF16-80mmF4 R OIS WR",
                 ]
             )
         ])
@@ -243,15 +243,15 @@ import Testing
             SpotlightItem(
                 path: "/Pictures/IMG_0001.HEIC",
                 attributes: [
-                    "kMDItemAcquisitionMake": "Apple",
-                    "kMDItemAcquisitionModel": "iPhone 12 mini",
+                    .cameraMake: "Apple",
+                    .cameraModel: "iPhone 12 mini",
                 ]
             ),
             SpotlightItem(
                 path: "/Pictures/DSCF0002.RAF",
                 attributes: [
-                    "kMDItemAcquisitionModel": "X-T4",
-                    "kMDItemLensModel": "XF16-80mmF4 R OIS WR",
+                    .cameraModel: "X-T4",
+                    .lensModel: "XF16-80mmF4 R OIS WR",
                 ]
             ),
         ])
@@ -279,7 +279,7 @@ import Testing
 
     @Test func `A photo with only a make keeps it in its camera`() async throws {
         let spy = SpySpotlight(result: [
-            SpotlightItem(path: "/Pictures/DSCF0003.JPG", attributes: ["kMDItemAcquisitionMake": "FUJIFILM"])
+            SpotlightItem(path: "/Pictures/DSCF0003.JPG", attributes: [.cameraMake: "FUJIFILM"])
         ])
         let client = try await connectedClient(spotlight: spy)
 
@@ -300,8 +300,8 @@ import Testing
 
     @Test func `More matching photos than limit returns limit photos with truncated true`() async throws {
         let spy = SpySpotlight(result: [
-            SpotlightItem(path: "/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"]),
-            SpotlightItem(path: "/Pictures/DSCF0002.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"]),
+            SpotlightItem(path: "/Pictures/DSCF0001.RAF", attributes: [.cameraModel: "X-T4"]),
+            SpotlightItem(path: "/Pictures/DSCF0002.RAF", attributes: [.cameraModel: "X-T4"]),
         ])
         let client = try await connectedClient(spotlight: spy)
 
@@ -349,7 +349,7 @@ import Testing
             "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads")
         ])
         let spy = SpySpotlight(result: [
-            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"])
+            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: [.cameraModel: "X-T4"])
         ])
         let client = try await connectedClient(spotlight: spy, fileSystem: fileSystem, home: "/Users/test")
 
@@ -456,7 +456,7 @@ import Testing
             "/Users/test/Downloads": .deniedByPrivacyProtection(path: "/Users/test/Downloads")
         ])
         let spy = SpySpotlight(result: [
-            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: ["kMDItemAcquisitionModel": "X-T4"])
+            SpotlightItem(path: "/Users/test/Pictures/DSCF0001.RAF", attributes: [.cameraModel: "X-T4"])
         ])
         let client = try await connectedClient(spotlight: spy, fileSystem: fileSystem, home: "/Users/test")
 

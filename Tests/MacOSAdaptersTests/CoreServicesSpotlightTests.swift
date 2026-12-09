@@ -44,11 +44,11 @@ import Testing
             query: Query(#"kMDItemFSName == "Finder.app""#),
             limit: Limit(10),
             folder: nil,
-            attributes: ["kMDItemFSName", "kMDItemLensModel"]
+            attributes: [.fsName, SpotlightAttribute.lensModel]
         )
 
         let finder = try #require(matches.items.first { $0.path == "/System/Library/CoreServices/Finder.app" })
-        #expect(finder.attributes == ["kMDItemFSName": "Finder.app"])
+        #expect(finder.attributes == [.fsName: "Finder.app"])
     }
 
     @Test func `Real Spotlight returns at most the requested number of paths`() async throws {

@@ -34,7 +34,7 @@ import OxusServer
 
 public struct CoreServicesSpotlight: Spotlight {
     @SpotlightQueries
-    public func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+    public func search(query: Query, limit: Limit, folder: Folder?, attributes: [SpotlightAttribute]) async throws(SpotlightError)
         -> SpotlightMatches
     {
 
@@ -65,13 +65,13 @@ public struct CoreServicesSpotlight: Spotlight {
 }
 
 extension SpotlightItem {
-    fileprivate init?(_ item: MDItem, attributes: [String]) {
+    fileprivate init?(_ item: MDItem, attributes: [SpotlightAttribute]) {
         guard let path = MDItemCopyAttribute(item, kMDItemPath) as? String else {
             return nil
         }
 
         let values = attributes.compactMap { name in
-            (MDItemCopyAttribute(item, name as CFString) as? String).map { (name, $0) }
+            (MDItemCopyAttribute(item, name.rawValue as CFString) as? String).map { (name, $0) }
         }
         self.init(path: path, attributes: Dictionary(uniqueKeysWithValues: values))
     }

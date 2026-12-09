@@ -38,9 +38,9 @@ public enum SpotlightError: Error, ToolFailure {
 
 public struct SpotlightItem: Sendable {
     public let path: String
-    public let attributes: [String: String]
+    public let attributes: [SpotlightAttribute: String]
 
-    public init(path: String, attributes: [String: String]) {
+    public init(path: String, attributes: [SpotlightAttribute: String]) {
         self.path = path
         self.attributes = attributes
     }
@@ -61,7 +61,7 @@ public struct SpotlightMatches: Sendable {
 }
 
 public protocol Spotlight: Sendable {
-    func search(query: Query, limit: Limit, folder: Folder?, attributes: [String]) async throws(SpotlightError)
+    func search(query: Query, limit: Limit, folder: Folder?, attributes: [SpotlightAttribute]) async throws(SpotlightError)
         -> SpotlightMatches
 }
 

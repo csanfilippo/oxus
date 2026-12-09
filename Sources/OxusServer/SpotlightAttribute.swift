@@ -22,18 +22,19 @@
  SOFTWARE.
  */
 
-enum SpotlightAttribute: String {
+public enum SpotlightAttribute: String, Sendable {
     case displayName = "kMDItemDisplayName"
     case contentTypeTree = "kMDItemContentTypeTree"
     case cameraMake = "kMDItemAcquisitionMake"
     case cameraModel = "kMDItemAcquisitionModel"
     case lensModel = "kMDItemLensModel"
+    case fsName = "kMDItemFSName"
 
     static let photo: [SpotlightAttribute] = [.cameraMake, .cameraModel, .lensModel]
 }
 
 extension SpotlightItem {
     subscript(_ attribute: SpotlightAttribute) -> String? {
-        attributes[attribute.rawValue]
+        attributes[attribute]
     }
 }

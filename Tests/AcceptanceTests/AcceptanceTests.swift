@@ -396,11 +396,11 @@ import Testing
             query: Query(#"kMDItemAcquisitionModel == "*" && kMDItemLensModel == "*""#),
             limit: Limit(1),
             folder: nil,
-            attributes: ["kMDItemAcquisitionModel", "kMDItemLensModel"]
+            attributes: [SpotlightAttribute.cameraModel, SpotlightAttribute.lensModel]
         )
         guard let photo = matches?.items.first,
-            let model = photo.attributes["kMDItemAcquisitionModel"],
-            let lens = photo.attributes["kMDItemLensModel"]
+            let model = photo.attributes[.cameraModel],
+            let lens = photo.attributes[.lensModel]
         else {
             return nil
         }
