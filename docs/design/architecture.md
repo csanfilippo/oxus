@@ -19,8 +19,9 @@ Dependencies point inward. `MacOSAdapters` depends on `OxusServer` to implement 
 1. The MCP client sends a JSON-RPC request on stdin; `StdioTransport` hands it to the `Server` that `makeOxusServer` built.
 2. The server dispatches `tools/call` by name to an `OxusTool`: `SpotlightQueryTool`, `SearchTool` or `SearchPhotosTool`. An unknown name is a protocol error.
 3. The tool reads its arguments once into domain values (see [Tool arguments](tool-arguments.md)). `SearchTool` turns them into `SearchCriteria`, and `SearchPhotosTool` into `SearchPhotosCriteria`; each builds the Spotlight query.
-4. `FolderAccess` checks, through `FileSystem`, that a `search` scope can be searched, and which of Downloads, Documents and Desktop macOS privacy protection denies, since Spotlight silently leaves out their files.
-5. The tool runs the query through `Spotlight`, which returns each match with the `kMDItem` attributes the tool asks for: `search_photos` asks for the camera make, model and lens, the other tools for none. `spotlight_query` and `search` return `paths`, `truncated` and any `unreadableFolders`; `search_photos` returns `photos`, each with its path, camera and lens, and `truncated`. `truncated` says whether `limit` cut the result off. A failure of a known tool returns a result with `isError: true`.
+4. Every tool hands its query, limit and scope to `ScopedSearch`. Through `FolderAccess` and `FileSystem`, it checks that a scope, which only `search` has, can be searched, and finds which of Downloads, Documents and Desktop macOS privacy protection denies, since Spotlight silently leaves out their files.
+5. `ScopedSearch` then runs the query through `Spotlight`, which returns each match with the `kMDItem` attributes the tool asks for: `search_photos` asks for those `Photo` reads (camera make, model and lens), the other tools for none.
+6. The tool builds its response from the outcome: `spotlight_query` and `search` return `paths`; `search_photos` returns `photos`, each with its path, camera and lens. All three return `truncated`, which says whether `limit` cut the result off, and any `unreadableFolders`. A failure of a known tool returns a result with `isError: true`.
 
 `oxus --version` never reaches the server: `Oxus` prints the version and exits before creating the transport.
 

@@ -27,7 +27,7 @@
 import AppKit
 
 let width: CGFloat = 1715
-let height: CGFloat = 810
+let height: CGFloat = 905
 let scale: CGFloat = 2
 
 enum Style {
@@ -72,43 +72,45 @@ let searchPhotosTool = Node(
 let toolArguments = Node(
     name: "Tool arguments", stereotype: "domain values",
     subtitle: "Query, NameContains, Kind, Folder, Limit, CameraCriterion, LensCriterion",
-    center: .init(x: 765, y: 565),
+    center: .init(x: 765, y: 755),
     width: 540)
 let searchCriteria = Node(
-    name: "SearchCriteria", stereotype: "struct", subtitle: "SearchCriteria.swift", center: .init(x: 573, y: 655), width: 160)
+    name: "SearchCriteria", stereotype: "struct", subtitle: "SearchCriteria.swift", center: .init(x: 573, y: 665), width: 160)
 let searchPhotosCriteria = Node(
-    name: "SearchPhotosCriteria", stereotype: "struct", subtitle: "SearchPhotosCriteria.swift", center: .init(x: 763, y: 655),
+    name: "SearchPhotosCriteria", stereotype: "struct", subtitle: "SearchPhotosCriteria.swift", center: .init(x: 763, y: 665),
     width: 200)
 let folderAccess = Node(
-    name: "FolderAccess", stereotype: "struct", subtitle: "FolderAccess.swift", center: .init(x: 958, y: 655), width: 170)
+    name: "FolderAccess", stereotype: "struct", subtitle: "FolderAccess.swift", center: .init(x: 955, y: 665), width: 170)
+let scopedSearch = Node(
+    name: "ScopedSearch", stereotype: "struct", subtitle: "ScopedSearch.swift", center: .init(x: 955, y: 540), width: 170)
 let spotlightPort = Node(
     name: "Spotlight", stereotype: "protocol", subtitle: "Spotlight.swift", center: .init(x: 1165, y: 420), width: 150, style: .protocol)
 let fileSystemPort = Node(
-    name: "FileSystem", stereotype: "protocol", subtitle: "FileSystem.swift", center: .init(x: 1165, y: 655), width: 150, style: .protocol)
+    name: "FileSystem", stereotype: "protocol", subtitle: "FileSystem.swift", center: .init(x: 1165, y: 665), width: 150, style: .protocol)
 
 let coreServicesSpotlight = Node(
     name: "CoreServicesSpotlight", stereotype: "struct", subtitle: "CoreServicesSpotlight.swift", center: .init(x: 1385, y: 420), width: 196
 )
 let localFileSystem = Node(
-    name: "LocalFileSystem", stereotype: "struct", subtitle: "LocalFileSystem.swift", center: .init(x: 1385, y: 655), width: 196)
+    name: "LocalFileSystem", stereotype: "struct", subtitle: "LocalFileSystem.swift", center: .init(x: 1385, y: 665), width: 196)
 
 let spotlightIndex = Node(
     name: "Spotlight index", stereotype: "macOS", subtitle: "MDQuery", center: .init(x: 1610, y: 420), width: 150, style: .external)
 let fileSystem = Node(
-    name: "File system", stereotype: "macOS", subtitle: "FileManager, TCC", center: .init(x: 1610, y: 655), width: 150, style: .external)
+    name: "File system", stereotype: "macOS", subtitle: "FileManager, TCC", center: .init(x: 1610, y: 665), width: 150, style: .external)
 
 let nodes = [
     client, oxusMain, stdio, makeServer, oxusTool, searchTool, spotlightQueryTool, searchPhotosTool, toolArguments, searchCriteria,
-    searchPhotosCriteria, folderAccess, spotlightPort, fileSystemPort, coreServicesSpotlight, localFileSystem, spotlightIndex, fileSystem,
+    searchPhotosCriteria, folderAccess, scopedSearch, spotlightPort, fileSystemPort, coreServicesSpotlight, localFileSystem, spotlightIndex, fileSystem,
 ]
 
 let containers = [
-    Container(name: "oxus", stereotype: "executable", frame: .init(x: 215, y: 95, width: 210, height: 625)),
-    Container(name: "OxusServer", stereotype: "library", frame: .init(x: 465, y: 95, width: 700, height: 625)),
-    Container(name: "MacOSAdapters", stereotype: "library", frame: .init(x: 1280, y: 95, width: 210, height: 625)),
-    Container(name: "macOS", stereotype: "outside oxus", frame: .init(x: 1525, y: 95, width: 170, height: 625), isExternal: true),
+    Container(name: "oxus", stereotype: "executable", frame: .init(x: 215, y: 95, width: 210, height: 720)),
+    Container(name: "OxusServer", stereotype: "library", frame: .init(x: 465, y: 95, width: 700, height: 720)),
+    Container(name: "MacOSAdapters", stereotype: "library", frame: .init(x: 1280, y: 95, width: 210, height: 720)),
+    Container(name: "macOS", stereotype: "outside oxus", frame: .init(x: 1525, y: 95, width: 170, height: 720), isExternal: true),
 ]
-let domainPanel = CGRect(x: 480, y: 497, width: 570, height: 210)
+let domainPanel = CGRect(x: 480, y: 600, width: 570, height: 200)
 
 let rep = NSBitmapImageRep(
     bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale),
@@ -187,7 +189,7 @@ muted.setStroke()
 panel.lineWidth = 1
 dashed(panel)
 panel.stroke()
-draw("domain, used by the tools", font: italic, color: muted, leftAt: .init(x: domainPanel.minX + 10, y: domainPanel.minY + 14))
+draw("domain", font: italic, color: muted, leftAt: .init(x: domainPanel.minX + 10, y: domainPanel.minY + 14))
 
 func polyline(_ points: [CGPoint]) {
     let line = NSBezierPath()
@@ -260,20 +262,19 @@ polyline([.init(x: searchPhotosTool.center.x, y: top(searchPhotosTool)), .init(x
 polyline([.init(x: searchTool.center.x, y: toolsBusY), .init(x: searchPhotosTool.center.x, y: toolsBusY)])
 conforms(.init(x: 760, y: toolsBusY), to: .init(x: 760, y: bottom(oxusTool)))
 
-uses([.init(x: right(searchPhotosTool), y: 420), .init(x: left(spotlightPort), y: 420)])
-
+polyline([.init(x: searchTool.center.x, y: bottom(searchTool)), .init(x: searchTool.center.x, y: 478)])
 polyline([.init(x: spotlightQueryTool.center.x, y: bottom(spotlightQueryTool)), .init(x: spotlightQueryTool.center.x, y: 478)])
-uses([
-    .init(x: searchTool.center.x, y: bottom(searchTool)), .init(x: searchTool.center.x, y: 478), .init(x: 1120, y: 478),
-    .init(x: 1120, y: bottom(spotlightPort)),
-])
+polyline([.init(x: searchTool.center.x, y: 478), .init(x: searchPhotosTool.center.x, y: 478)])
+uses([.init(x: searchPhotosTool.center.x, y: bottom(searchPhotosTool)), .init(x: scopedSearch.center.x, y: top(scopedSearch))])
 
-uses([.init(x: right(folderAccess), y: 655), .init(x: left(fileSystemPort), y: 655)])
+uses([.init(x: right(scopedSearch), y: 540), .init(x: 1120, y: 540), .init(x: 1120, y: bottom(spotlightPort))])
+uses([.init(x: scopedSearch.center.x, y: bottom(scopedSearch)), .init(x: folderAccess.center.x, y: top(folderAccess))])
+uses([.init(x: right(folderAccess), y: 665), .init(x: left(fileSystemPort), y: 665)])
 
 conforms(.init(x: left(coreServicesSpotlight), y: 420), to: .init(x: right(spotlightPort), y: 420))
-conforms(.init(x: left(localFileSystem), y: 655), to: .init(x: right(fileSystemPort), y: 655))
+conforms(.init(x: left(localFileSystem), y: 665), to: .init(x: right(fileSystemPort), y: 665))
 uses([.init(x: right(coreServicesSpotlight), y: 420), .init(x: left(spotlightIndex), y: 420)])
-uses([.init(x: right(localFileSystem), y: 655), .init(x: left(fileSystem), y: 655)])
+uses([.init(x: right(localFileSystem), y: 665), .init(x: left(fileSystem), y: 665)])
 
 for node in nodes {
     let rect = CGRect(x: left(node), y: top(node), width: node.width, height: boxHeight)
@@ -312,10 +313,10 @@ draw("dispatches tools/call", font: labelFont, color: muted, leftAt: .init(x: 77
 
 draw(
     "Open arrow: uses.  Hollow arrow: conforms to the protocol it points to.  Blue: protocols; Spotlight and FileSystem are the ports of OxusServer.",
-    font: .systemFont(ofSize: 13), color: muted, centeredAt: .init(x: width / 2, y: 752))
+    font: .systemFont(ofSize: 13), color: muted, centeredAt: .init(x: width / 2, y: 847))
 draw(
     "Dependencies point inward: MacOSAdapters implements the ports, and OxusServer imports neither MacOSAdapters nor CoreServices.",
-    font: .systemFont(ofSize: 13), color: muted, centeredAt: .init(x: width / 2, y: 776))
+    font: .systemFont(ofSize: 13), color: muted, centeredAt: .init(x: width / 2, y: 871))
 
 NSGraphicsContext.current = nil
 let output = CommandLine.arguments[1]
