@@ -39,6 +39,7 @@ Measured on 2026-12-08 on the user's Mac, in the Europe/Rome time zone, over 9,5
 - **`takenAt` is the clock time without a zone** (2026-12-08): the camera's offset is not indexed, so adding the Mac's would be wrong for photos shot elsewhere. Rejected: a date only, which loses the time of day.
 - **Attribute values cross the `Spotlight` port as an enum, text or date** (2026-12-08): the values are strings today, so the adapter would drop `kMDItemContentCreationDate`, which is a date. The adapter picks the case from the type Spotlight returns and still knows no photo attribute. Rejected: formatting dates as strings in the adapter, which moves the format of `takenAt` out of `OxusServer`; `any Sendable` values, where a wrong cast silently yields nothing; a `captureDate` property on `SpotlightItem`, which would teach the port about photos.
 - **The time zone for `takenAt` is read from the system** (2026-12-09): it must be the Mac's own, the one Spotlight assumed when it indexed the file, so `makeOxusServer` gains no parameter. Rejected: passing it in, as `home` is, which offers a choice that does not exist outside tests.
+- **`OxusServer` reads attributes through typed keys** (2026-12-09): `AttributeKey<Value>` ties an attribute to its type, so reading an item needs no cast at the call site. A key whose type differs from what Spotlight returns yields nothing, which the compiler cannot catch. Rejected: one accessor per type on `SpotlightItem`.
 
 ## Open decisions
 
