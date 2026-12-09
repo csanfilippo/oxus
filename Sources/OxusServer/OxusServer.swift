@@ -32,31 +32,18 @@ public func makeOxusServer(spotlight: any Spotlight, fileSystem: any FileSystem,
     )
 
     let search = ScopedSearch(spotlight: spotlight, folderAccess: FolderAccess(fileSystem: fileSystem, home: home))
-    let tools: [any OxusTool] = [
+    let toolbox = Toolbox(tools: [
         SpotlightQueryTool(search: search),
         SearchTool(search: search, home: home),
         SearchPhotosTool(search: search),
-    ]
+    ])
 
     await server.withMethodHandler(ListTools.self) { _ in
-        .init(tools: tools.map(\.definition))
+        .init(tools: toolbox.definitions)
     }
 
     await server.withMethodHandler(CallTool.self) { params in
-
-        let selectedTool = tools.first { tool in
-            tool.definition.name == params.name
-        }
-
-        guard let selectedTool else {
-            throw MCPError.invalidParams("Unknown tool: \(params.name)")
-        }
-
-        do {
-            return try await selectedTool.call(with: params.arguments ?? [:])
-        } catch let failure as any ToolFailure {
-            return failure.asResult
-        }
+        try await toolbox.call(params)
     }
 
     return server
