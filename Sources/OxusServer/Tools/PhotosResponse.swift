@@ -27,34 +27,6 @@ import MCP
 
 struct PhotosResponse: Codable, ResultConvertible {
 
-    struct Photo: Codable {
-
-        struct Camera: Codable {
-            let make: String?
-            let model: String?
-
-            init?(make: String?, model: String?) {
-
-                guard make != nil || model != nil else {
-                    return nil
-                }
-
-                self.make = make
-                self.model = model
-            }
-        }
-
-        let path: String
-        let camera: Camera?
-        let lens: String?
-
-        init(_ item: SpotlightItem) {
-            path = item.path
-            camera = Camera(make: item[.cameraMake], model: item[.cameraModel])
-            lens = item[.lensModel]
-        }
-    }
-
     let photos: [Photo]
     let unreadableFolders: [UnreadableFolder]?
     let truncated: Bool

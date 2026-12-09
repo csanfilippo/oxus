@@ -58,10 +58,10 @@ struct SearchPhotosTool: OxusTool {
                 query: criteria.query,
                 limit: limit,
                 folder: nil,
-                attributes: SpotlightAttribute.photo
+                attributes: Photo.attributes
             )
             return try PhotosResponse(
-                photos: matches.items.map(PhotosResponse.Photo.init),
+                photos: matches.items.map(Photo.init),
                 unreadableFolders: unreadableFolders,
                 truncated: matches.truncated
             ).asResult

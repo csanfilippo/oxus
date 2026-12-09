@@ -29,6 +29,4 @@ public enum SpotlightAttribute: String, Sendable {
     case cameraModel = "kMDItemAcquisitionModel"
     case lensModel = "kMDItemLensModel"
     case fsName = "kMDItemFSName"
-
-    static let photo: [SpotlightAttribute] = [.cameraMake, .cameraModel, .lensModel]
 }
